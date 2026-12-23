@@ -304,7 +304,7 @@ function ProjectsManager() {
             <Input placeholder="React, TypeScript, Vite" size="large" />
           </Form.Item>
           <Form.Item name="link" label={t('link')}>
-            <Input placeholder="/demngayraquan hoặc https://..." size="large" />
+            <Input placeholder="https://..." size="large" />
           </Form.Item>
           <Form.Item name="github" label={t('githubUrl')}>
             <Input placeholder="https://github.com/..." size="large" />

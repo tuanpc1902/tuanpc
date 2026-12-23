@@ -9,7 +9,6 @@ import dayjs from 'dayjs';
 
 // Lazy load route components for better code splitting
 const Home = lazy(() => import('./pages/Home'));
-const DemNgayRaQuan = lazy(() => import('./pages/DemNgayRaQuan'));
 const Admin = lazy(() => import('./pages/Admin'));
 const ToolLayout = lazy(() => import('./components/layout/ToolLayout'));
 const AuthLayout = lazy(() => import('./components/auth/AuthLayout'));
@@ -33,7 +32,6 @@ const AppContent = memo(function AppContent() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route element={<ToolLayout />}>
-            <Route path="/demngayraquan" element={<DemNgayRaQuan />} />
             <Route element={<AuthLayout />}>
               <Route path="/admin/login" element={<Login />} />
               <Route

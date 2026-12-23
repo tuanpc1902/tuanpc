@@ -5,7 +5,6 @@ Portfolio website và các công cụ hữu ích được xây dựng với Reac
 ## Tính năng
 
 - 🏠 Trang chủ giới thiệu
-- 📅 Đếm ngày ra quân (Countdown timer)
 - 🎨 UI/UX hiện đại với Tailwind CSS và Ant Design
 - 📱 Responsive design
 - ⚡ Performance optimized với Vite
@@ -65,14 +64,12 @@ src/
 │   ├── useCurrentDateTime.ts
 │   ├── useDateCalculations.ts
 │   ├── useLocalStorage.ts
-│   └── useRealTimeCountdown.ts
 ├── lib/                 # Utilities và constants
 │   ├── constants.ts
 │   ├── formatNumberByLocale.ts
 │   └── types.ts
 ├── pages/               # Pages
 │   ├── Home.tsx         # Home page
-│   └── DemNgayRaQuan/   # Countdown page
 ├── App.tsx              # Main app component với routing
 └── main.tsx             # Entry point
 ```
