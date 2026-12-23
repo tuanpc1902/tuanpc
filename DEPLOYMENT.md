@@ -113,8 +113,9 @@ firebase deploy --only functions
 3. Test các scenarios:
    - Read without auth: ✅ Should allow
    - Write without auth: ❌ Should deny
-   - Write with auth + invalid data: ❌ Should deny
-   - Write with auth + valid data: ✅ Should allow
+   - Write with non-admin auth: ❌ Should deny
+   - Write with admin auth + invalid data: ❌ Should deny
+   - Write with admin auth + valid data: ✅ Should allow
 
 ### 2. Test trong Application
 

@@ -9,8 +9,9 @@ import {
   QuerySnapshot,
   DocumentData,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured, auth } from '~alias~/lib/firebase';
+import { db, isFirebaseConfigured } from '~alias~/lib/firebase';
 import { checkRateLimit, validateProject, validateTranslation, validateConstant, sanitizeString } from '~alias~/lib/utils/validation';
+import { isCurrentUserAdmin } from '~alias~/lib/services/adminService';
 import { auditProjects, auditTranslations, auditConstants } from '~alias~/lib/services/auditService';
 import type { Project } from '~alias~/lib/projects';
 
@@ -25,11 +26,6 @@ const COLLECTIONS = {
 const shouldUseFirestore = () => {
   if (typeof window === 'undefined') return false;
   return isFirebaseConfigured();
-};
-
-// Check if user is authenticated (required for write operations)
-const isAuthenticated = () => {
-  return !!auth.currentUser;
 };
 
 // Fallback to localStorage with proper typing
@@ -133,9 +129,9 @@ export const projectsService = {
       return;
     }
 
-    // Check authentication for write operations
-    if (!isAuthenticated()) {
-      console.warn('User not authenticated. Write operation skipped.');
+    // Only admins can write (also enforced by firestore.rules)
+    if (!(await isCurrentUserAdmin())) {
+      console.warn('User is not an admin. Write operation skipped.');
       return;
     }
 
@@ -228,9 +224,9 @@ export const projectsService = {
       return;
     }
 
-    // Check authentication for write operations
-    if (!isAuthenticated()) {
-      console.warn('User not authenticated. Delete operation skipped.');
+    // Only admins can write (also enforced by firestore.rules)
+    if (!(await isCurrentUserAdmin())) {
+      console.warn('User is not an admin. Delete operation skipped.');
       return;
     }
 
@@ -347,9 +343,9 @@ export const translationsService = {
       return;
     }
 
-    // Check authentication for write operations
-    if (!isAuthenticated()) {
-      console.warn('User not authenticated. Write operation skipped.');
+    // Only admins can write (also enforced by firestore.rules)
+    if (!(await isCurrentUserAdmin())) {
+      console.warn('User is not an admin. Write operation skipped.');
       return;
     }
 
@@ -462,9 +458,9 @@ export const constantsService = {
       return;
     }
 
-    // Check authentication for write operations
-    if (!isAuthenticated()) {
-      console.warn('User not authenticated. Write operation skipped.');
+    // Only admins can write (also enforced by firestore.rules)
+    if (!(await isCurrentUserAdmin())) {
+      console.warn('User is not an admin. Write operation skipped.');
       return;
     }
 

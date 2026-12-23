@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
 import { Project } from '~alias~/lib/projects';
 import { translations, Language } from '~alias~/lib/translations';
-import { ENV_VARS } from '~alias~/lib/constants';
+import { ENV_VARS, withoutRetiredCv } from '~alias~/lib/constants';
 import {
   projectsService,
   translationsService,
@@ -117,7 +117,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
         if (loadedConstants) {
           // Merge loaded constants with default ENV_VARS to ensure new constants are included
-          const mergedConstants = { ...ENV_VARS, ...loadedConstants };
+          const mergedConstants = withoutRetiredCv({ ...ENV_VARS, ...loadedConstants });
           setConstants(mergedConstants);
           // Update Firestore with merged constants to include new fields
           await constantsService.set(mergedConstants);
@@ -157,7 +157,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         unsubscribeConstants = constantsService.subscribe((updatedConstants: any) => {
           if (updatedConstants) {
             isSyncingConstants.current = true;
-            const mergedConstants = { ...ENV_VARS, ...updatedConstants };
+            const mergedConstants = withoutRetiredCv({ ...ENV_VARS, ...updatedConstants });
             setConstants(mergedConstants);
             setTimeout(() => { isSyncingConstants.current = false; }, 0);
           }

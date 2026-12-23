@@ -74,7 +74,7 @@ firebase deploy --only functions
 
 Security Rules đã được cấu hình với:
 - ✅ Public read access
-- ✅ Authenticated write only
+- ✅ Admin write only (collection `admins`, xem `FIREBASE_SETUP.md`)
 - ✅ Validation trong rules
 - ✅ XSS prevention checks
 - ✅ Audit logs protection
@@ -102,7 +102,8 @@ firebase deploy --only firestore:indexes
    - Read without auth (should allow)
    - Write without auth (should deny)
    - Write with invalid data (should deny)
-   - Write with valid data and auth (should allow)
+   - Write with valid data, non-admin auth (should deny)
+   - Write with valid data, admin auth (should allow)
 
 ### Test Cloud Functions
 

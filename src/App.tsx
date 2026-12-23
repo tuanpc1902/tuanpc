@@ -17,7 +17,6 @@ const Home = lazy(() => import('./pages/Home'));
 const DemNgayRaQuan = lazy(() => import('./pages/DemNgayRaQuan'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Login = lazy(() => import('./components/auth/Login'));
-const SignUp = lazy(() => import('./components/auth/SignUp'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 /**
@@ -39,7 +38,6 @@ const AppContent = memo(function AppContent() {
               <Route path="/" element={<Home />} />
               <Route path="/demngayraquan" element={<DemNgayRaQuan />} />
               <Route path="/admin/login" element={<Login />} />
-              <Route path="/admin/signup" element={<SignUp />} />
               <Route
                 path="/admin"
                 element={

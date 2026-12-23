@@ -193,17 +193,19 @@ function Home() {
                         <span>GitHub</span>
                       </a>
                     )}
-                    <Tooltip title={viewCVText} color="#9b59b6">
-                      <button
-                        className="profile-link"
-                        onClick={handleOpenCv}
-                        aria-label={viewCVText}
-                        type="button"
-                      >
-                        <ViewIcon className="link-icon" aria-hidden="true" />
-                        <span>{viewCVText}</span>
-                      </button>
-                    </Tooltip>
+                    {constants.CV_URL && (
+                      <Tooltip title={viewCVText} color="#9b59b6">
+                        <button
+                          className="profile-link"
+                          onClick={handleOpenCv}
+                          aria-label={viewCVText}
+                          type="button"
+                        >
+                          <ViewIcon className="link-icon" aria-hidden="true" />
+                          <span>{viewCVText}</span>
+                        </button>
+                      </Tooltip>
+                    )}
                   </div>
                 </div>
               </div>
@@ -316,12 +318,14 @@ function Home() {
           </div>
         </main>
       </ErrorBoundary>
-      <CVModal
-        visible={cvModalVisible}
-        onClose={() => setCvModalVisible(false)}
-        cvUrl={constants.CV_URL || '/tuanpc - VMTD 2026.pdf'}
-        cvFileName={constants.CV_FILE_NAME || 'tuanpc - VMTD 2026.pdf'}
-      />
+      {constants.CV_URL && (
+        <CVModal
+          visible={cvModalVisible}
+          onClose={() => setCvModalVisible(false)}
+          cvUrl={constants.CV_URL}
+          cvFileName={constants.CV_FILE_NAME}
+        />
+      )}
     </>
   );
 }

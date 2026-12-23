@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Form, Input, Button, Card, message, Divider } from 'antd';
 import { MailOutlined, LockOutlined, GoogleOutlined } from '@ant-design/icons';
 import { useAuth } from '~alias~/contexts/AuthContext';
@@ -120,18 +120,6 @@ function Login() {
         >
           {language === 'vi' ? 'Đăng nhập với Google' : 'Sign in with Google'}
         </Button>
-
-        <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>
-            {language === 'vi' ? 'Chưa có tài khoản? ' : "Don't have an account? "}
-          </span>
-          <Link
-            to="/admin/signup"
-            style={{ color: 'var(--primary)', fontWeight: 500 }}
-          >
-            {language === 'vi' ? 'Đăng ký' : 'Sign Up'}
-          </Link>
-        </div>
       </Card>
     </div>
   );
