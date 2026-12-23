@@ -35,15 +35,20 @@ export const DATE_FORMATS = {
   INPUT: 'DD/MM/YYYY',
 } as const;
 
-// This file was published as the CV by mistake and has been removed. Firestore and
-// hosting environment variables may still point to it, so treat it as "no CV".
-const RETIRED_CV_FILE = 'tuanpc - VMTD 2026.pdf';
+// Files that must not be offered as the CV: one was published by mistake and removed, the other is
+// a near-empty placeholder with personal details. Firestore and hosting environment variables may
+// still point to them, so treat them as "no CV". Give a new CV a different file name.
+const MISTAKEN_CV_FILE = 'tuanpc - VMTD 2026.pdf';
 const DEFAULT_CV_FILE_NAME = 'cv-tuanpc.pdf';
+const RETIRED_CV_FILES = [MISTAKEN_CV_FILE, 'cv-tuanpc.pdf'];
+
+const isRetiredCv = (url: string) =>
+  RETIRED_CV_FILES.includes(url.replace(/%20/g, ' ').split(/[?#]/)[0].split('/').pop() ?? '');
 
 export const withoutRetiredCv = <T extends { CV_URL: string; CV_FILE_NAME: string }>(constants: T): T => ({
   ...constants,
-  CV_URL: constants.CV_URL.replace(/%20/g, ' ').endsWith(RETIRED_CV_FILE) ? '' : constants.CV_URL,
-  CV_FILE_NAME: constants.CV_FILE_NAME === RETIRED_CV_FILE ? DEFAULT_CV_FILE_NAME : constants.CV_FILE_NAME,
+  CV_URL: isRetiredCv(constants.CV_URL) ? '' : constants.CV_URL,
+  CV_FILE_NAME: constants.CV_FILE_NAME === MISTAKEN_CV_FILE ? DEFAULT_CV_FILE_NAME : constants.CV_FILE_NAME,
 });
 
 // Environment Variables
