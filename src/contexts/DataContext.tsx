@@ -98,8 +98,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           setProjects(DEFAULT_PROJECTS);
         }
 
-        const mergeTranslations = (loaded?: typeof translations) => {
-          if (!loaded) return translations;
+        const mergeTranslations = (loaded: Record<string, Record<string, string>>) => {
           return {
             vi: { ...translations.vi, ...loaded.vi },
             en: { ...translations.en, ...loaded.en },

@@ -2,7 +2,6 @@ import { memo, useMemo, useRef, useState } from 'react';
 import { Modal, Button, Spin, Input, message } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 import { Document, Page, pdfjs } from 'react-pdf';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
 import { AnalyticsEventType, logAnalyticsEvent } from '~alias~/lib/services/analyticsService';
@@ -17,6 +16,16 @@ if (typeof window !== 'undefined') {
   const workerPath = '/pdf.worker.min.mjs';
   pdfjs.GlobalWorkerOptions.workerSrc = workerPath;
 }
+
+// Use the type from react-pdf's own pdfjs, whose version differs from our pdfjs-dist
+type PDFDocumentProxy = pdfjs.PDFDocumentProxy;
+
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 interface CVModalProps {
   visible: boolean;
@@ -51,21 +60,16 @@ function CVModal({ visible, onClose, cvUrl, cvFileName }: CVModalProps) {
 
   const renderTextWithHighlight = useMemo(() => {
     if (!searchRegex) return undefined;
-    return (textItem: { str: string }) => {
-      const text = textItem.str;
-      if (!text) return text;
-      const parts = text.split(searchRegex);
-      return parts.map((part, index) => {
-        if (part.toLowerCase() === normalizedQuery) {
-          return (
-            <mark key={`${part}-${index}`} className="cv-highlight">
-              {part}
-            </mark>
-          );
-        }
-        return <span key={`${part}-${index}`}>{part}</span>;
-      });
-    };
+    // react-pdf assigns the returned string to innerHTML, so PDF text must be escaped
+    return (textItem: { str: string }) =>
+      textItem.str
+        .split(searchRegex)
+        .map((part) =>
+          part.toLowerCase() === normalizedQuery
+            ? `<mark class="cv-highlight">${escapeHtml(part)}</mark>`
+            : escapeHtml(part)
+        )
+        .join('');
   }, [normalizedQuery, searchRegex]);
 
   const onDocumentLoadSuccess = (pdf: PDFDocumentProxy) => {
