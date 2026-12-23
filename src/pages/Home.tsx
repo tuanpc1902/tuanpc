@@ -166,7 +166,6 @@ function Home() {
       <footer className="home-footer">
         <div className="home-width">
           <span>© {new Date().getFullYear()} tuanpc</span>
-          <Link to="/demngayraquan">{t('homeCountdownTool')}</Link>
         </div>
       </footer>
 

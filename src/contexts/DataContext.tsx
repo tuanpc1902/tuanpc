@@ -9,20 +9,6 @@ const loadServices = () => import('~alias~/lib/services/firestoreService');
 // Default data
 const DEFAULT_PROJECTS: Project[] = [
   {
-    id: '1',
-    name: 'Đếm ngày ra quân',
-    description: 'Công cụ đếm ngược thời gian đến một ngày cụ thể với hiển thị real-time',
-    icon: '📅',
-    category: 'Tools',
-    tags: ['React', 'TypeScript', 'Vite'],
-    link: '/demngayraquan',
-    github: import.meta.env.VITE_PROFILE_GITHUB_URL || '',
-    featured: true,
-    pinned: false,
-    order: 0,
-    hidden: false,
-  },
-  {
     id: '2',
     name: 'Portfolio Website',
     description: 'Trang web portfolio cá nhân được xây dựng với React và TypeScript',
@@ -33,7 +19,7 @@ const DEFAULT_PROJECTS: Project[] = [
     github: import.meta.env.VITE_PROFILE_GITHUB_URL || '',
     featured: true,
     pinned: false,
-    order: 1,
+    order: 0,
     hidden: false,
   },
 ];

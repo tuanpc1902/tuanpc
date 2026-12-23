@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const siteUrl = process.env.VITE_SITE_URL || 'http://localhost:5173';
-const routes = ['/', '/demngayraquan'];
+const routes = ['/'];
 const lastmod = new Date().toISOString();
 
 const urls = routes

@@ -15,7 +15,6 @@ export const translations = {
     homeContactHeading: 'Bạn đang tuyển? Nhắn cho tôi.',
     homeSendEmail: 'Gửi email',
     homeSkipLink: 'Đến nội dung chính',
-    homeCountdownTool: 'Đếm ngày ra quân',
     homeMetaDescription: 'Phạm Công Tuấn, lập trình viên full-stack. Làm web trọn vẹn bằng React, Next.js, TypeScript, Node.js và Laravel.',
     pageNotFound: 'Không tìm thấy trang này',
     backHome: 'Về trang chủ',
@@ -51,8 +50,6 @@ export const translations = {
     githubSubtitle: 'Check out my repositories',
     contactMe: 'Contact me',
     contactSubtitle: "Let's connect",
-    countdownTool: 'Đếm ngày ra quân',
-    countdownSubtitle: 'Countdown tool',
     noResultsFound: 'Không tìm thấy kết quả',
     // Name
     fullName: 'Phạm Công Tuấn',
@@ -138,7 +135,6 @@ export const translations = {
     homeContactHeading: 'Hiring? Send me a message.',
     homeSendEmail: 'Send email',
     homeSkipLink: 'Skip to main content',
-    homeCountdownTool: 'Discharge day countdown',
     homeMetaDescription: 'Phạm Công Tuấn, full-stack developer building complete web products with React, Next.js, TypeScript, Node.js and Laravel.',
     pageNotFound: 'This page does not exist',
     backHome: 'Back to home',
@@ -176,8 +172,6 @@ export const translations = {
     githubSubtitle: 'Check out my repositories',
     contactMe: 'Contact me',
     contactSubtitle: "Let's connect",
-    countdownTool: 'Countdown Timer',
-    countdownSubtitle: 'Countdown tool',
     noResultsFound: 'No results found',
     // Admin
     adminPanel: 'Admin Panel',

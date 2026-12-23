@@ -29,20 +29,6 @@ export const searchableItems: SearchableItem[] = [
     icon: project.icon,
   })),
   
-  // Tools
-  {
-    id: 'tool-countdown',
-    type: 'tool' as const,
-    title: 'Countdown Timer',
-    titleVi: 'Đếm ngày ra quân',
-    description: 'A countdown timer tool to track days until a specific date',
-    descriptionVi: 'Công cụ đếm ngày để theo dõi số ngày đến một ngày cụ thể',
-    keywords: ['countdown', 'timer', 'date', 'days', 'track'],
-    keywordsVi: ['đếm ngày', 'hẹn giờ', 'ngày', 'theo dõi'],
-    url: '/demngayraquan',
-    icon: '📅',
-  },
-  
   // Pages
   {
     id: 'page-home',

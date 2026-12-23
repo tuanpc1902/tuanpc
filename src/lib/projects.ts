@@ -15,17 +15,6 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    id: '1',
-    name: 'Đếm ngày ra quân',
-    description: 'Công cụ đếm ngược thời gian đến một ngày cụ thể với hiển thị real-time',
-    icon: '📅',
-    category: 'Tools',
-    tags: ['React', 'TypeScript', 'Vite'],
-    link: '/demngayraquan',
-    github: import.meta.env.VITE_PROFILE_GITHUB_URL || '',
-    featured: true,
-  },
-  {
     id: '2',
     name: 'Portfolio Website',
     description: 'Trang web portfolio cá nhân được xây dựng với React và TypeScript',
