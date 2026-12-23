@@ -6,7 +6,7 @@ import Ghost from '~alias~/components/home/Ghost';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
 import { ENV_VARS, absoluteUrlOr } from '~alias~/lib/constants';
-import { JOBS, SKILL_GROUPS } from '~alias~/lib/profile';
+import { GITHUB_USER, JOBS, SKILL_GROUPS, WORK_PRACTICES, experienceText } from '~alias~/lib/profile';
 import './Home.styles.scss';
 
 // react-pdf and antd load only when someone opens the CV
@@ -47,15 +47,15 @@ function Home() {
   };
 
   const origin = window.location.origin;
-  const title = `${t('fullName')}, full-stack developer`;
-  const description = t('homeMetaDescription');
+  const title = `${t('fullName')}, Java Web Developer`;
+  const description = t('homeJavaMetaDescription');
   const ogImage = constants.OG_IMAGE_URL || `${origin}/logo.png`;
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: 'Phạm Công Tuấn',
     alternateName: 'tuanpc',
-    jobTitle: 'Full-stack developer',
+    jobTitle: 'Java Web Developer',
     url: origin,
     sameAs: [github, facebook].filter(Boolean),
   };
@@ -83,6 +83,7 @@ function Home() {
         <Link to="/" className="home-brand">tuanpc</Link>
         <nav className="home-nav" aria-label={language === 'vi' ? 'Trang này' : 'This page'}>
           <a href="#skills">{t('homeSkills')}</a>
+          <a href="#how-i-work">{t('homeHowIWork')}</a>
           {JOBS.length > 0 && <a href="#experience">{t('homeExperience')}</a>}
           <a href="#contact">{t('homeContact')}</a>
         </nav>
@@ -94,8 +95,8 @@ function Home() {
       <main id="main" tabIndex={-1}>
         <section className="home-hero home-width">
           <div className="home-hero-text">
-            <h1>{t('homeHeadline')}</h1>
-            <p>{t('homeIntro')}</p>
+            <h1>{t('homeJavaHeadline')}</h1>
+            <p>{t('homeJavaIntro').replace('{experience}', experienceText(language))}</p>
             <div className="home-actions">
               <a className="home-button home-button-main" href="#contact">{t('homeContact')}</a>
               {cvUrl ? (
@@ -111,10 +112,30 @@ function Home() {
         <section id="skills" className="home-section home-width" aria-labelledby="skills-title">
           <h2 id="skills-title">{t('homeSkills')}</h2>
           <ul className="home-skills">
-            {SKILL_GROUPS.map(({ titleKey, items }) => (
-              <li key={titleKey}>
+            {SKILL_GROUPS.map(({ titleKey, items, main }) => (
+              <li key={titleKey} className={main ? 'home-skills-main' : undefined}>
                 <h3>{t(titleKey)}</h3>
                 <p>{items.join(', ')}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="how-i-work" className="home-section home-width" aria-labelledby="how-title">
+          <h2 id="how-title">{t('homeHowIWork')}</h2>
+          <ul className="home-practices">
+            {WORK_PRACTICES.map(({ titleKey, textKey, repos }) => (
+              <li key={titleKey}>
+                <h3>{t(titleKey)}</h3>
+                <p>{t(textKey)}</p>
+                <p className="home-repos">
+                  <span>{t('homeSourceCode')}:</span>
+                  {repos.map((repo) => (
+                    <a key={repo} href={`https://github.com/${GITHUB_USER}/${repo}`} target="_blank" rel="noreferrer">
+                      {repo}
+                    </a>
+                  ))}
+                </p>
               </li>
             ))}
           </ul>
@@ -145,7 +166,7 @@ function Home() {
           <div className="home-width">
             <h2 id="contact-title">{t('homeContactHeading')}</h2>
             <div className="home-actions">
-              {email && <a className="home-button home-button-main" href={`mailto:${email}`}>{t('homeSendEmail')}</a>}
+              {email && <a className="home-button home-button-main" href={`mailto:${email}`}>{email}</a>}
               {github && (
                 <a
                   className="home-button"
