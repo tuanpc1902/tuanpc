@@ -1,12 +1,10 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react';
 import { Project } from '~alias~/lib/projects';
 import { translations, Language } from '~alias~/lib/translations';
-import { ENV_VARS } from '~alias~/lib/constants';
-import {
-  projectsService,
-  translationsService,
-  constantsService,
-} from '~alias~/lib/services/firestoreService';
+import { ENV_VARS, withoutRetiredCv } from '~alias~/lib/constants';
+
+// Firebase is large, so pages render with defaults first and load it afterwards
+const loadServices = () => import('~alias~/lib/services/firestoreService');
 
 // Default data
 const DEFAULT_PROJECTS: Project[] = [
@@ -70,12 +68,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // Initialize and subscribe to data
   useEffect(() => {
+    let cancelled = false;
     let unsubscribeProjects: (() => void) | null = null;
     let unsubscribeTranslations: (() => void) | null = null;
     let unsubscribeConstants: (() => void) | null = null;
 
     const initializeData = async () => {
       try {
+        const { projectsService, translationsService, constantsService } = await loadServices();
+        if (cancelled) return;
+
         // Load initial data
         const [loadedProjects, loadedTranslations, loadedConstants] = await Promise.all([
           projectsService.getAll(),
@@ -83,48 +85,37 @@ export function DataProvider({ children }: { children: ReactNode }) {
           constantsService.get(),
         ]);
 
-        // Set initial state
-        if (loadedProjects && loadedProjects.length > 0) {
-          const normalizedProjects = loadedProjects.map((project: Project, index: number) => ({
-            ...project,
-            order: project.order !== undefined ? project.order : index,
-            pinned: project.pinned !== undefined ? project.pinned : false,
-            hidden: project.hidden !== undefined ? project.hidden : false,
-          }));
-          setProjects(normalizedProjects);
-        } else {
-          // No data found, set defaults and save to Firestore
-          await projectsService.setAll(DEFAULT_PROJECTS);
-          setProjects(DEFAULT_PROJECTS);
-        }
+        if (cancelled) return;
 
-        const mergeTranslations = (loaded?: typeof translations) => {
-          if (!loaded) return translations;
-          return {
-            vi: { ...translations.vi, ...loaded.vi },
-            en: { ...translations.en, ...loaded.en },
-          } as typeof translations;
-        };
+        const hasProjects = !!loadedProjects && loadedProjects.length > 0;
+        const nextProjects = hasProjects
+          ? loadedProjects.map((project: Project, index: number) => ({
+              ...project,
+              order: project.order ?? index,
+              pinned: project.pinned ?? false,
+              hidden: project.hidden ?? false,
+            }))
+          : DEFAULT_PROJECTS;
+        const nextTranslations = {
+          vi: { ...translations.vi, ...loadedTranslations?.vi },
+          en: { ...translations.en, ...loadedTranslations?.en },
+        } as typeof translations;
+        // Merge with defaults so that newly added constants are included
+        const nextConstants = withoutRetiredCv({ ...ENV_VARS, ...loadedConstants });
 
-        if (loadedTranslations) {
-          const mergedTranslations = mergeTranslations(loadedTranslations);
-          setAppTranslations(mergedTranslations);
-          await translationsService.set(mergedTranslations);
-        } else {
-          await translationsService.set(translations);
-          setAppTranslations(translations);
-        }
+        // Apply everything in one render so the page changes once
+        setProjects(nextProjects);
+        setAppTranslations(nextTranslations);
+        setConstants(nextConstants);
 
-        if (loadedConstants) {
-          // Merge loaded constants with default ENV_VARS to ensure new constants are included
-          const mergedConstants = { ...ENV_VARS, ...loadedConstants };
-          setConstants(mergedConstants);
-          // Update Firestore with merged constants to include new fields
-          await constantsService.set(mergedConstants);
-        } else {
-          await constantsService.set(ENV_VARS);
-          setConstants(ENV_VARS);
-        }
+        // Save the merged data so new fields reach Firestore (does nothing unless an admin is signed in)
+        await Promise.all([
+          hasProjects ? undefined : projectsService.setAll(nextProjects),
+          translationsService.set(nextTranslations),
+          constantsService.set(nextConstants),
+        ]);
+
+        if (cancelled) return;
 
         // Subscribe to real-time updates
         unsubscribeProjects = projectsService.subscribe((updatedProjects: Project[]) => {
@@ -157,7 +148,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         unsubscribeConstants = constantsService.subscribe((updatedConstants: any) => {
           if (updatedConstants) {
             isSyncingConstants.current = true;
-            const mergedConstants = { ...ENV_VARS, ...updatedConstants };
+            const mergedConstants = withoutRetiredCv({ ...ENV_VARS, ...updatedConstants });
             setConstants(mergedConstants);
             setTimeout(() => { isSyncingConstants.current = false; }, 0);
           }
@@ -169,7 +160,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setAppTranslations(translations);
         setConstants(ENV_VARS);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
@@ -177,6 +168,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     // Cleanup subscriptions on unmount
     return () => {
+      cancelled = true;
       if (unsubscribeProjects) unsubscribeProjects();
       if (unsubscribeTranslations) unsubscribeTranslations();
       if (unsubscribeConstants) unsubscribeConstants();
@@ -187,7 +179,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoading && projects.length > 0 && !isSyncingProjects.current) {
       const timer = setTimeout(() => {
-        projectsService.setAll(projects).catch((error) => {
+        loadServices().then(({ projectsService }) => projectsService.setAll(projects)).catch((error) => {
           console.error('Error syncing projects:', error);
         });
       }, 500);
@@ -199,7 +191,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoading && !isSyncingTranslations.current) {
       const timer = setTimeout(() => {
-        translationsService.set(appTranslations).catch((error) => {
+        loadServices().then(({ translationsService }) => translationsService.set(appTranslations)).catch((error) => {
           console.error('Error syncing translations:', error);
         });
       }, 500);
@@ -211,7 +203,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoading && !isSyncingConstants.current) {
       const timer = setTimeout(() => {
-        constantsService.set(constants).catch((error) => {
+        loadServices().then(({ constantsService }) => constantsService.set(constants)).catch((error) => {
           console.error('Error syncing constants:', error);
         });
       }, 500);
@@ -246,7 +238,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteProject = useCallback((id: string) => {
-    projectsService.delete(id).catch((error) => {
+    loadServices().then(({ projectsService }) => projectsService.delete(id)).catch((error) => {
       console.error('Error deleting project:', error);
     });
     setProjects((prev) => prev.filter((p) => p.id !== id));
@@ -374,6 +366,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const resetData = useCallback(async () => {
     try {
+      const { projectsService, translationsService, constantsService } = await loadServices();
       await Promise.all([
         projectsService.setAll(DEFAULT_PROJECTS),
         translationsService.set(translations),

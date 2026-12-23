@@ -2,29 +2,30 @@ import { createContext, useContext, useState, useEffect, ReactNode, useMemo } fr
 import {
   User,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '~alias~/lib/firebase';
+import { isAdminUser } from '~alias~/lib/services/adminService';
 import { auditAuth } from '~alias~/lib/services/auditService';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,12 +34,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let active = true;
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      // Stay in the loading state until we know whether this user is an admin
+      setLoading(true);
+      setIsAdmin(false);
       setUser(currentUser);
+
+      const admin = currentUser ? await isAdminUser(currentUser.uid) : false;
+
+      // Ignore the result if the user changed or signed out in the meantime
+      if (!active || auth.currentUser?.uid !== currentUser?.uid) return;
+      setIsAdmin(admin);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {
@@ -46,14 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Firebase is not configured');
     }
     await signInWithEmailAndPassword(auth, email, password);
-    await auditAuth.login(email);
-  };
-
-  const signUp = async (email: string, password: string) => {
-    if (!isFirebaseConfigured()) {
-      throw new Error('Firebase is not configured');
-    }
-    await createUserWithEmailAndPassword(auth, email, password);
     await auditAuth.login(email);
   };
 
@@ -93,12 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       signIn,
-      signUp,
       signInWithGoogle,
       logout,
       isAuthenticated: !!user,
+      isAdmin,
     }),
-    [user, loading]
+    [user, isAdmin, loading]
   );
 
   return (

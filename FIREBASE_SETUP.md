@@ -68,14 +68,7 @@ Hướng dẫn thiết lập Firebase Firestore cho ứng dụng.
 4. Click **Add user**
 5. **Lưu lại email và password** để đăng nhập vào Admin Panel
 
-### Cách 2: Đăng ký qua ứng dụng (Nếu có chức năng Sign Up)
-
-Nếu bạn đã thêm chức năng đăng ký vào ứng dụng, bạn có thể:
-1. Vào trang đăng ký (nếu có)
-2. Điền email và password
-3. Tài khoản sẽ được tạo tự động
-
-### Cách 3: Đăng nhập với Google
+### Cách 2: Đăng nhập với Google
 
 1. Enable **Google Sign-In** trong Firebase Console (Bước 4)
 2. Vào trang login (`/admin/login`)
@@ -88,7 +81,17 @@ Nếu bạn đã thêm chức năng đăng ký vào ứng dụng, bạn có th�
 - **Không có tài khoản mặc định**: Bạn phải tạo tài khoản đầu tiên
 - **Email/Password**: Cần tạo thủ công trong Firebase Console
 - **Google Sign-In**: Tự động tạo tài khoản khi đăng nhập lần đầu
-- **Bảo mật**: Chỉ những user đã được tạo mới có thể đăng nhập và truy cập Admin Panel
+- **Bảo mật**: Có tài khoản chưa đủ để vào Admin Panel, tài khoản phải được cấp quyền như dưới đây
+
+### Cấp quyền admin cho tài khoản
+
+Đăng nhập được không có nghĩa là có quyền sửa nội dung. Chỉ tài khoản có document trong collection `admins` mới là admin:
+
+1. Vào **Authentication** > **Users**, copy **User UID** của tài khoản
+2. Vào **Firestore Database** > **Data** > **Start collection**, đặt Collection ID là `admins`
+3. **Document ID** là UID vừa copy, thêm một field bất kỳ (ví dụ `role` = `admin`) rồi **Save**
+
+Muốn thu hồi quyền thì xóa document đó. Collection `admins` chỉ sửa được từ Firebase Console, không sửa được từ web.
 
 ## Bước 6: Cài đặt Firebase CLI (Cho server-side security)
 
@@ -113,37 +116,10 @@ firebase deploy --only firestore:rules
 
 Vào **Firestore Database** > **Rules** và copy nội dung từ file `firestore.rules` vào:
 
-**Lưu ý**: File `firestore.rules` đã có validation logic đầy đủ, bao gồm:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Projects collection
-    match /projects/{projectId} {
-      allow read: if true; // Public read
-      allow write: if request.auth != null; // Only authenticated users can write
-    }
-    
-    // Translations collection
-    match /translations/{docId} {
-      allow read: if true; // Public read
-      allow write: if request.auth != null; // Only authenticated users can write
-    }
-    
-    // Constants collection
-    match /constants/{docId} {
-      allow read: if true; // Public read
-      allow write: if request.auth != null; // Only authenticated users can write
-    }
-  }
-}
-```
-
-⚠️ **Lưu ý**: 
-- Rules trên cho phép mọi người **đọc** dữ liệu (public read)
-- Chỉ **authenticated users** mới có thể **ghi** dữ liệu (write)
-- Để thêm security hơn, bạn có thể restrict read access hoặc add role-based access control
+⚠️ **Lưu ý**:
+- Mọi người đều **đọc** được nội dung (public read)
+- Chỉ **admin** (có document `admins/{uid}`) mới **ghi** được dữ liệu và đọc audit logs
+- Hãy tạo document `admins/{uid}` cho mình trước khi deploy rules, nếu không bạn sẽ không vào được Admin Panel
 
 ## Bước 5: Cấu hình Environment Variables
 
@@ -180,6 +156,8 @@ Firestore sẽ tự động tạo các collections sau:
 - `translations`: Chứa translations (document id: `main`)
 - `constants`: Chứa constants (document id: `main`)
 
+Riêng collection `admins` (document id là UID của admin) bạn phải tự tạo trong Firebase Console.
+
 ## Fallback to localStorage
 
 Nếu Firebase không được cấu hình hoặc có lỗi, ứng dụng sẽ tự động fallback về localStorage. Bạn có thể kiểm tra bằng cách:
@@ -192,7 +170,7 @@ Nếu Firebase không được cấu hình hoặc có lỗi, ứng dụng sẽ t
 
 1. **Firebase Authentication**: ✅
    - Login/authentication đã được implement
-   - Chỉ authenticated users mới được write
+   - Chỉ admin (collection `admins`) mới được write
 
 2. **Data Validation**: ✅
    - Tất cả dữ liệu được validate trước khi save
@@ -209,26 +187,7 @@ Nếu Firebase không được cấu hình hoặc có lỗi, ứng dụng sẽ t
    - Track: user, timestamp, action, resource, changes
    - Có thể xem audit logs trong Firebase Console
 
-5. **Update Security Rules**:
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /projects/{projectId} {
-         allow read: if true; // Public read
-         allow write: if request.auth != null; // Only authenticated users
-       }
-       match /translations/{docId} {
-         allow read: if true;
-         allow write: if request.auth != null;
-       }
-       match /constants/{docId} {
-         allow read: if true;
-         allow write: if request.auth != null;
-       }
-     }
-   }
-   ```
+5. **Security Rules**: chỉ admin mới được ghi, xem `firestore.rules`
 
 3. **Security Features Đã Implement**:
 

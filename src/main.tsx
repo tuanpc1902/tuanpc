@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import '@fontsource-variable/unbounded/wght.css';
+import '@fontsource-variable/wix-madefor-display/wght.css';
 import './globals.scss';
 import 'dayjs/locale/vi';
 import 'dayjs/locale/en';

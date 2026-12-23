@@ -7,6 +7,14 @@ service cloud.firestore {
       return request.auth != null;
     }
     
+    // Signing in is open to anyone (Google sign-in creates accounts on the fly),
+    // so being authenticated grants nothing. An admin is a user whose UID has a
+    // document in /admins, which can only be created from the Firebase Console.
+    function isAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    
     function isValidProject(data) {
       // Check required fields
       return data.keys().hasAll(['id', 'name', 'description', 'icon', 'category', 'tags']) &&
@@ -68,21 +76,30 @@ service cloud.firestore {
              value.size() <= 1000;
     }
     
+    // Admins collection (document id = user UID)
+    match /admins/{userId} {
+      // Users may only check their own admin status
+      allow get: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Managed from the Firebase Console only
+      allow list, write: if false;
+    }
+    
     // Projects collection
     match /projects/{projectId} {
       // Allow public read
       allow read: if true;
       
-      // Allow write only for authenticated users with validation
-      allow create: if isAuthenticated() && 
+      // Allow write only for admins with validation
+      allow create: if isAdmin() && 
                        isValidProject(request.resource.data) &&
                        request.resource.data.id == projectId;
       
-      allow update: if isAuthenticated() && 
+      allow update: if isAdmin() && 
                        isValidProject(request.resource.data) &&
                        request.resource.data.id == projectId;
       
-      allow delete: if isAuthenticated();
+      allow delete: if isAdmin();
     }
     
     // Translations collection
@@ -90,10 +107,10 @@ service cloud.firestore {
       // Allow public read
       allow read: if true;
       
-      // Allow write only for authenticated users
+      // Allow write only for admins
       // Note: Full validation of all keys/values is done in Cloud Functions
       // Rules here only check basic structure
-      allow write: if isAuthenticated() && 
+      allow write: if isAdmin() && 
                       docId == 'main' &&
                       request.resource.data.keys().hasAll(['vi', 'en']) &&
                       request.resource.data.vi is map &&
@@ -105,21 +122,21 @@ service cloud.firestore {
       // Allow public read
       allow read: if true;
       
-      // Allow write only for authenticated users
+      // Allow write only for admins
       // Note: Full validation of all keys/values is done in Cloud Functions
       // Rules here only check basic structure
-      allow write: if isAuthenticated() && 
+      allow write: if isAdmin() && 
                       docId == 'main' &&
                       request.resource.data is map;
     }
     
     // Audit logs collection
     match /audit_logs/{logId} {
-      // Allow authenticated users to read audit logs
-      allow read: if isAuthenticated();
+      // Allow admins to read audit logs
+      allow read: if isAdmin();
       
-      // Allow authenticated users to create audit logs
-      allow create: if isAuthenticated() && 
+      // Allow admins to create audit logs
+      allow create: if isAdmin() && 
                        request.resource.data.keys().hasAll(['action', 'resourceType', 'timestamp']) &&
                        request.resource.data.userId == request.auth.uid;
       
