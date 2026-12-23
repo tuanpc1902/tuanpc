@@ -50,6 +50,7 @@ export const withoutRetiredCv = <T extends { CV_URL: string; CV_FILE_NAME: strin
 export const ENV_VARS = withoutRetiredCv({
   PROFILE_GITHUB_URL: import.meta.env.VITE_PROFILE_GITHUB_URL || '',
   PROFILE_FB_URL: import.meta.env.VITE_PROFILE_FB_URL || '',
+  CONTACT_EMAIL: import.meta.env.VITE_CONTACT_EMAIL || '', // Để trống thì nút "Gửi email" bị ẩn
   CV_URL: import.meta.env.VITE_CV_URL || '', // Để trống thì nút "Xem CV" bị ẩn
   CV_FILE_NAME: import.meta.env.VITE_CV_FILE_NAME || DEFAULT_CV_FILE_NAME,
   SITE_URL: import.meta.env.VITE_SITE_URL || '',
@@ -68,3 +69,7 @@ export const DATE_CALCULATION = {
   SECONDS_PER_MINUTE: 60,
   SECONDS_PER_HOUR: 3600,
 } as const;
+
+// The stored profile links may lack the domain (such as "/tuanpc1902"), which would open a missing page here
+export const absoluteUrlOr = (url: string | undefined, fallback: string): string =>
+  url && /^https?:\/\//i.test(url) ? url : fallback;

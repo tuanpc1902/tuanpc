@@ -209,6 +209,15 @@ function DemNgayRaQuan() {
       />
       <div className="countdown-page-container" id="demNgayRaQuan" role="main">
         <div className="countdown-content-wrapper">
+          <div className="hero-section">
+            <h1 className="hero-title">Còn bao lâu đến ngày</h1>
+            <div className="target-date-hero">{formattedTargetDate}</div>
+          </div>
+          
+          <section className="countdown-display" role="region" aria-label="Countdown results">
+            <CountdownItems display={display} count={count} realTime={realTime} />
+          </section>
+
           <div className="controls-bar">
             <div className="control-group">
               <label htmlFor="date-picker" className="control-label">Ngày đích</label>
@@ -327,15 +336,6 @@ function DemNgayRaQuan() {
               ))}
             </div>
           )}
-          
-          <div className="hero-section">
-            <h1 className="hero-title">Còn bao lâu đến ngày</h1>
-            <div className="target-date-hero">{formattedTargetDate}</div>
-          </div>
-          
-          <section className="countdown-display" role="region" aria-label="Countdown results">
-            <CountdownItems display={display} count={count} realTime={realTime} />
-          </section>
           
           <div className="info-section" role="status" aria-live="polite" aria-atomic="true">
             <div className="info-label">Ngày giờ hiện tại</div>

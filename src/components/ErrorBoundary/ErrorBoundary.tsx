@@ -1,6 +1,4 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { Button, Result } from 'antd';
-import { Link } from 'react-router-dom';
 import type { AppError } from '~alias~/lib/types';
 
 interface Props {
@@ -72,28 +70,13 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="flex items-center justify-center min-h-screen p-4 bg-[#2c3e50]">
-          <Result
-            status="500"
-            title="500"
-            subTitle="Xin lỗi, đã xảy ra lỗi không mong muốn."
-            extra={
-              <div className="flex gap-4 justify-center flex-wrap">
-                <Button 
-                  type="primary" 
-                  onClick={this.handleReset}
-                  className="bg-[#3498db] hover:bg-[#2980b9]"
-                >
-                  Thử lại
-                </Button>
-                <Link to="/">
-                  <Button className="bg-[#34495e] hover:bg-[#2c3e50] text-white border-none">
-                    Về trang chủ
-                  </Button>
-                </Link>
-              </div>
-            }
-          />
+        <div className="status-page" role="alert">
+          <h1>Trang gặp lỗi</h1>
+          <p>Bấm thử lại. Nếu vẫn lỗi, hãy tải lại trang.</p>
+          <div className="status-page-actions">
+            <button type="button" onClick={this.handleReset}>Thử lại</button>
+            <a href="/">Về trang chủ</a>
+          </div>
         </div>
       );
     }

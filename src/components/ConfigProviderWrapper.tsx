@@ -12,7 +12,10 @@ function ConfigProviderWrapper({ children }: ConfigProviderWrapperProps) {
   const { language } = useLanguageContext();
   
   return (
-    <ConfigProvider locale={language === 'vi' ? viVN : enUS}>
+    <ConfigProvider
+      locale={language === 'vi' ? viVN : enUS}
+      theme={{ token: { colorPrimary: '#5b48c9', fontFamily: "'Wix Madefor Display Variable', system-ui, sans-serif" } }}
+    >
       {children}
     </ConfigProvider>
   );
