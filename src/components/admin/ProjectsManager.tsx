@@ -165,6 +165,7 @@ function ProjectsManager() {
               className="search-input"
             />
             <Select
+              aria-label={ta('adminAllCategories')}
               placeholder={ta('adminAllCategories')}
               value={categoryFilter}
               onChange={setCategoryFilter}
@@ -180,6 +181,7 @@ function ProjectsManager() {
               ))}
             </Select>
             <Select
+              aria-label={ta('adminFeatured')}
               placeholder={ta('adminAll')}
               value={featuredFilter}
               onChange={setFeaturedFilter}

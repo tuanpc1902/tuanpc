@@ -1,6 +1,19 @@
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, auth, isFirebaseConfigured } from '~alias~/lib/firebase';
 
+// Firestore rejects undefined field values; drop them (also inside plain nested objects and arrays)
+const stripUndefined = <T>(value: T): T => {
+  if (Array.isArray(value)) return value.map(stripUndefined) as unknown as T;
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => [k, stripUndefined(v)])
+    ) as T;
+  }
+  return value;
+};
+
 // Audit log collection name
 const AUDIT_COLLECTION = 'audit_logs';
 
@@ -84,13 +97,13 @@ export const logAudit = async (
 
     // Only log if user is authenticated (optional - you can remove this check)
     if (user) {
-      await addDoc(collection(db, AUDIT_COLLECTION), auditLog);
+      await addDoc(collection(db, AUDIT_COLLECTION), stripUndefined(auditLog));
     } else {
       // Still log but mark as anonymous
-      await addDoc(collection(db, AUDIT_COLLECTION), {
-        ...auditLog,
-        userId: 'anonymous',
-      });
+      await addDoc(
+        collection(db, AUDIT_COLLECTION),
+        stripUndefined({ ...auditLog, userId: 'anonymous' })
+      );
     }
   } catch (error) {
     console.error('Error logging audit event:', error);

@@ -164,7 +164,7 @@ function CVModal({ visible, onClose, cvUrl, cvFileName }: CVModalProps) {
       open={visible}
       onCancel={onClose}
       footer={null}
-      className="cv-modal"
+      rootClassName="cv-modal"
       width={900}
       destroyOnHidden
       centered

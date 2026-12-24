@@ -1,33 +1,35 @@
 .cv-modal {
+  .ant-modal-container,
   .ant-modal-content {
     background: var(--card-bg);
     border-radius: 16px;
     box-shadow: 0 8px 32px var(--shadow-color);
     border: 1px solid var(--card-border);
     overflow: hidden;
+    padding: 0;
   }
 
-  :global(.ant-btn) {
+  .ant-btn {
     background: var(--bg-tertiary);
     border-color: var(--border-color);
     color: var(--text-primary);
   }
 
-  :global(.ant-btn:hover),
-  :global(.ant-btn:focus) {
+  .ant-btn:hover,
+  .ant-btn:focus {
     background: var(--bg-secondary);
     border-color: var(--border-color-hover);
     color: var(--text-primary);
   }
 
-  :global(.ant-btn-primary) {
+  .ant-btn-primary {
     background: var(--primary);
     border-color: var(--primary);
     color: #fff;
   }
 
-  :global(.ant-btn-primary:hover),
-  :global(.ant-btn-primary:focus) {
+  .ant-btn-primary:hover,
+  .ant-btn-primary:focus {
     background: var(--primary-dark);
     border-color: var(--primary-dark);
     color: #fff;
@@ -73,8 +75,8 @@
   top: 0;
   z-index: 2;
 
-  :global(.ant-btn) {
-    font-size: 1rem !important;
+  .ant-btn {
+    font-size: 16px !important;
     line-height: 1.2 !important;
     height: 38px !important;
     min-height: 38px !important;
@@ -86,11 +88,11 @@
     justify-content: center !important;
   }
 
-  :global(.ant-btn .anticon) {
-    font-size: 1rem !important;
+  .ant-btn .anticon {
+    font-size: 16px !important;
   }
 
-  :global(.ant-input) {
+  .ant-input {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -102,7 +104,7 @@
     padding: 0 0.75rem !important;
   }
 
-  :global(.ant-input-affix-wrapper) {
+  .ant-input-affix-wrapper {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -113,20 +115,20 @@
     color: var(--text-primary) !important;
   }
 
-  :global(.ant-input-affix-wrapper input) {
+  .ant-input-affix-wrapper input {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
     line-height: 38px !important;
   }
 
-  :global(.ant-select) {
+  .ant-select {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
   }
 
-  :global(.ant-select-selector) {
+  .ant-select-selector {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -138,23 +140,27 @@
     align-items: center !important;
   }
 
-  :global(.ant-select-single .ant-select-selection-item),
-  :global(.ant-select-single .ant-select-selection-placeholder) {
+  .ant-select-single .ant-select-selection-item,
+  .ant-select-single .ant-select-selection-placeholder {
     line-height: 38px !important;
     color: var(--text-primary) !important;
   }
 
-  :global(.ant-input:hover) {
+  .ant-input:hover {
     background: var(--bg-secondary);
     border-color: var(--border-color-hover);
   }
 
-  :global(.ant-input:focus),
-  :global(.ant-input-focused) {
+  .ant-input:focus,
+  .ant-input-focused {
     background: var(--bg-secondary);
     border-color: var(--turquoise);
     box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
   }
+}
+
+.cv-toolbar .ant-input::placeholder {
+  color: var(--text-tertiary) !important;
 }
 
 .cv-toolbar-group {
@@ -170,7 +176,7 @@
   min-height: 38px !important;
   max-height: 38px !important;
   padding: 0 0.8rem !important;
-  font-size: 1.05rem !important;
+  font-size: 16.8px !important;
   line-height: 1.2 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -187,7 +193,7 @@
 .cv-search-input {
   width: 180px;
 
-  :global(.ant-input) {
+  .ant-input {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -198,7 +204,7 @@
 .cv-page-input {
   width: 120px;
 
-  :global(.ant-input) {
+  .ant-input {
     height: 38px !important;
     min-height: 38px !important;
     max-height: 38px !important;
@@ -208,7 +214,7 @@
 
 .cv-page-count {
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 
 .cv-pdf-container {
@@ -360,7 +366,7 @@
   }
 
   .anticon {
-    font-size: 1.125rem;
+    font-size: 18px;
   }
 
   @media (max-width: 768px) {
