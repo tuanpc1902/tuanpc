@@ -91,6 +91,7 @@ function TranslationsManager() {
         <Space.Compact style={{ width: '100%' }}>
           <Input
             value={record.value}
+            aria-label={`${t('value')}: ${record.translationKey}`}
             onChange={(e) => handleChange(activeLang, record.translationKey, e.target.value)}
             style={{ flex: 1 }}
             size="large"
