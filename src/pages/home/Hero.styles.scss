@@ -1,0 +1,225 @@
+// Header, hero (with the ghost) and footer of the homepage.
+// Variables (--ink, --lift, --fog, --display) come from .home in ../Home.styles.scss.
+
+.home-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  padding-top: 24px;
+  font-size: 17px;
+  font-weight: 600;
+
+  a,
+  button {
+    padding-block: 10px;
+  }
+
+  a:hover,
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+.home-brand {
+  margin-right: auto;
+  font-family: var(--display);
+}
+
+.home-nav {
+  display: flex;
+  gap: 34px;
+}
+
+.home-language {
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: 680px 1fr;
+  align-items: center;
+  min-height: min(680px, 100vh - 96px);
+  padding-block: 40px;
+
+  h1 {
+    font-size: 54px;
+    font-weight: 600;
+    line-height: 1.24;
+  }
+
+  > .home-hero-text > p {
+    margin-top: 24px;
+    color: var(--fog);
+    font-size: 21px;
+  }
+}
+
+.home-hero-text {
+  position: relative;
+  z-index: 1; // Above the ghost's light
+}
+
+// Who, what role, how long, which stack, how to reach me: the answers a recruiter scans for.
+.home-facts {
+  margin-top: 40px;
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 40px;
+    max-width: 640px;
+  }
+
+  dl > div {
+    padding-block: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  dt {
+    color: var(--fog);
+    font-size: 15px;
+  }
+
+  dd {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.home-ghost {
+  position: relative;
+  width: 500px;
+  margin-left: -20px;
+
+  // The light the ghost gives off
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -35%;
+    background: radial-gradient(closest-side, var(--lift), rgba(64, 54, 138, 0.45) 50%, transparent);
+  }
+}
+
+.ghost {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.ghost-pupil {
+  // Scale and move around the pupil's own centre
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.12s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-pupil {
+    transition: none;
+  }
+}
+
+.home-footer {
+  padding-block: 8px 28px;
+  background: #fff;
+  color: #55506f;
+  font-size: 16px;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 10px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  :focus-visible {
+    outline-color: var(--ink);
+  }
+}
+
+.home-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+@media (max-width: 1180px) {
+  .home-hero {
+    grid-template-columns: 58% 42%;
+
+    h1 {
+      font-size: 42px;
+    }
+  }
+
+  .home-ghost {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-header {
+    gap: 20px;
+    padding-top: 14px;
+  }
+
+  // The buttons right below lead to the same sections
+  .home-nav {
+    display: none;
+  }
+
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding-block: 20px 24px;
+
+    h1 {
+      font-size: clamp(27px, 8.4vw, 40px);
+    }
+
+    > .home-hero-text > p {
+      margin-top: 18px;
+      font-size: 18px;
+    }
+  }
+
+  .home-facts {
+    margin-top: 28px;
+  }
+
+  // The ghost is the first thing seen: small and above the headline, so it stays on the first screen
+  .home-ghost {
+    order: -1;
+    width: 132px;
+    margin: 4px 0 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-facts dl {
+    grid-template-columns: 1fr;
+  }
+}

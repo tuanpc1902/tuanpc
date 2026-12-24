@@ -130,6 +130,19 @@ export const translations = {
     cvSearch: 'Tìm trong CV',
     cvGoToPage: 'Đến trang',
     cvPage: 'Trang',
+
+    // Hero and footer of the homepage
+    homeHeroFactsLabel: 'Tóm tắt nhanh',
+    homeHeroFactRole: 'Đang tìm',
+    homeHeroFactRoleValue: 'Java Web Developer',
+    homeHeroFactExperience: 'Kinh nghiệm',
+    homeHeroFactStack: 'Công nghệ chính',
+    homeHeroFactStackValue: 'Java, Spring Boot, JPA, Hibernate, React',
+    homeHeroFactContact: 'Email',
+    homeFooterBackToTop: 'Lên đầu trang',
+    homeFooterBuiltWith: 'Trang này viết bằng React và TypeScript.',
+    homeFooterSource: 'Mã nguồn trang này',
+    homeFooterNavLabel: 'Liên kết cuối trang',
   },
   en: {
     homeJavaHeadline: 'I build web applications in Java, from server to interface',
@@ -260,6 +273,19 @@ export const translations = {
     cvSearch: 'Search CV',
     cvGoToPage: 'Go to page',
     cvPage: 'Page',
+
+    // Hero and footer of the homepage
+    homeHeroFactsLabel: 'Quick summary',
+    homeHeroFactRole: 'Looking for',
+    homeHeroFactRoleValue: 'Java Web Developer',
+    homeHeroFactExperience: 'Experience',
+    homeHeroFactStack: 'Main stack',
+    homeHeroFactStackValue: 'Java, Spring Boot, JPA, Hibernate, React',
+    homeHeroFactContact: 'Email',
+    homeFooterBackToTop: 'Back to top',
+    homeFooterBuiltWith: 'This site is built with React and TypeScript.',
+    homeFooterSource: 'Source code of this site',
+    homeFooterNavLabel: 'Footer links',
   },
 } as const;
 

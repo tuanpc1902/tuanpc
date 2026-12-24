@@ -69,69 +69,6 @@
   }
 }
 
-.home-header {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 34px;
-  padding-top: 24px;
-  font-size: 17px;
-  font-weight: 600;
-
-  a,
-  button {
-    padding-block: 10px;
-  }
-
-  a:hover,
-  button:hover {
-    text-decoration: underline;
-    text-underline-offset: 6px;
-  }
-}
-
-.home-brand {
-  margin-right: auto;
-  font-family: var(--display);
-}
-
-.home-nav {
-  display: flex;
-  gap: 34px;
-}
-
-.home-language {
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-.home-hero {
-  display: grid;
-  grid-template-columns: 680px 1fr;
-  align-items: center;
-  min-height: min(640px, 100vh - 96px);
-  padding-block: 40px;
-
-  h1 {
-    font-size: 54px;
-    font-weight: 600;
-    line-height: 1.24;
-  }
-
-  p {
-    margin-top: 24px;
-    color: var(--fog);
-    font-size: 21px;
-  }
-}
-
-.home-hero-text {
-  position: relative;
-  z-index: 1; // Above the ghost's light
-}
-
 .home-actions {
   display: flex;
   flex-wrap: wrap;
@@ -160,30 +97,6 @@
   &:hover {
     background: #dcd8f0;
   }
-}
-
-.home-ghost {
-  position: relative;
-  width: 500px;
-  margin-left: -20px;
-
-  // The light the ghost gives off
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -35%;
-    background: radial-gradient(closest-side, var(--lift), rgba(64, 54, 138, 0.45) 50%, transparent);
-  }
-}
-
-.ghost {
-  position: relative;
-  display: block;
-  width: 100%;
-}
-
-.ghost-pupil {
-  transition: transform 0.12s ease-out;
 }
 
 .home-section {
@@ -359,42 +272,6 @@
   }
 }
 
-.home-footer {
-  padding-bottom: 28px;
-  background: #fff;
-  color: #55506f;
-  font-size: 16px;
-
-  > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 24px;
-  }
-
-  a {
-    padding-block: 6px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-@media (max-width: 1180px) {
-  .home-hero {
-    grid-template-columns: 58% 42%;
-
-    h1 {
-      font-size: 42px;
-    }
-  }
-
-  .home-ghost {
-    width: 100%;
-    margin-left: 0;
-  }
-}
-
 @media (max-width: 760px) {
   .home h2 {
     font-size: 26px;
@@ -404,38 +281,8 @@
     width: calc(100% - 40px);
   }
 
-  .home-header {
-    gap: 20px;
-    padding-top: 14px;
-  }
-
-  // The buttons right below lead to the same sections
-  .home-nav {
-    display: none;
-  }
-
-  .home-hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding-block: 32px 24px;
-
-    h1 {
-      font-size: clamp(27px, 8.4vw, 40px);
-    }
-
-    p {
-      margin-top: 18px;
-      font-size: 18px;
-    }
-  }
-
   .home-actions {
     margin-top: 28px;
-  }
-
-  .home-ghost {
-    width: min(82%, 380px);
-    margin: 28px auto 0;
   }
 
   .home-section {
