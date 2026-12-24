@@ -22,6 +22,7 @@ export default function ProfileSection() {
   const { constants, updateConstants } = useDataContext();
   const [drafts, setDrafts] = useState<Partial<Record<FieldKey, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
   const saved = (key: FieldKey) => constants[key] ?? '';
@@ -41,17 +42,30 @@ export default function ProfileSection() {
     setDrafts((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const bad = FIELDS.filter(({ key, kind }) => errorOf(kind, valueOf(key)));
     if (bad.length > 0) {
       setTouched(Object.fromEntries(bad.map(({ key }) => [key, true])));
       setStatus({ tone: 'error', text: to('saveBlocked') });
       return;
     }
-    for (const { key } of changed) updateConstants(key, valueOf(key).trim());
-    setDrafts({});
-    setTouched({});
-    setStatus({ tone: 'ok', text: to('savedOk') });
+    setSaving(true);
+    try {
+      // Write straight to Firestore so a failure is shown, instead of relying on the delayed background sync
+      const next: Record<string, string> = { ...constants };
+      for (const { key } of changed) next[key] = valueOf(key).trim();
+      const { constantsService } = await import('~alias~/lib/services/firestoreService');
+      await constantsService.set({ ...next });
+      for (const { key } of changed) updateConstants(key, next[key]);
+      setDrafts({});
+      setTouched({});
+      setStatus({ tone: 'ok', text: to('savedOk') });
+    } catch (error) {
+      console.error('Error saving profile links:', error);
+      setStatus({ tone: 'error', text: to('saveFailed') });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDiscard = () => {
@@ -145,6 +159,7 @@ export default function ProfileSection() {
 
       <SaveBar
         dirty={dirty}
+        saving={saving}
         onSave={handleSave}
         onDiscard={handleDiscard}
         labels={{

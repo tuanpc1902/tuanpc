@@ -27,6 +27,7 @@ export default function ContentSection() {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState(GROUPS[0].id);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
   const rows = useMemo<Row[]>(() => {
@@ -77,17 +78,33 @@ export default function ContentSection() {
 
   const emptyFields = changes.filter(([, value]) => !value.trim());
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (emptyFields.length > 0) {
       setStatus({ tone: 'error', text: to('saveBlocked', { n: emptyFields.length }) });
       return;
     }
-    for (const [id, value] of changes) {
-      const [lang, key] = id.split(':') as [Language, string];
-      updateTranslations(lang, key, value);
+    setSaving(true);
+    try {
+      // Write straight to Firestore so a failure is shown, instead of relying on the delayed background sync
+      const next: Record<Language, Record<string, string>> = { vi: { ...savedText.vi }, en: { ...savedText.en } };
+      for (const [id, value] of changes) {
+        const [lang, key] = id.split(':') as [Language, string];
+        next[lang][key] = value;
+      }
+      const { translationsService } = await import('~alias~/lib/services/firestoreService');
+      await translationsService.set(next);
+      for (const [id, value] of changes) {
+        const [lang, key] = id.split(':') as [Language, string];
+        updateTranslations(lang, key, value);
+      }
+      setStatus({ tone: 'ok', text: to('savedOk', { n: changes.length }) });
+      setDrafts({});
+    } catch (error) {
+      console.error('Error saving homepage text:', error);
+      setStatus({ tone: 'error', text: to('saveFailed') });
+    } finally {
+      setSaving(false);
     }
-    setStatus({ tone: 'ok', text: to('savedOk', { n: changes.length }) });
-    setDrafts({});
   };
 
   const handleDiscard = () => {
@@ -183,6 +200,7 @@ export default function ContentSection() {
 
       <SaveBar
         dirty={dirty}
+        saving={saving}
         onSave={handleSave}
         onDiscard={handleDiscard}
         labels={{

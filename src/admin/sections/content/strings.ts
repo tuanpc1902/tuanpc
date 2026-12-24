@@ -27,7 +27,8 @@ export const useContentT = createAdminStrings({
     save: 'Lưu thay đổi',
     saving: 'Đang lưu…',
     discard: 'Bỏ thay đổi',
-    savedOk: 'Đã lưu {n} ô. Trang chủ sẽ hiện chữ mới sau vài giây.',
+    savedOk: 'Đã lưu {n} ô. Trang chủ đã dùng chữ mới.',
+    saveFailed: 'Chưa lưu được vì có lỗi kết nối hoặc quyền. Thử lại sau ít phút.',
     saveBlocked: 'Chưa lưu được. Còn {n} ô trống, hãy điền hoặc khôi phục mặc định.',
   },
   en: {
@@ -56,7 +57,8 @@ export const useContentT = createAdminStrings({
     save: 'Save changes',
     saving: 'Saving…',
     discard: 'Discard changes',
-    savedOk: 'Saved {n} fields. The homepage shows the new text in a few seconds.',
+    savedOk: 'Saved {n} fields. The homepage now uses the new text.',
+    saveFailed: 'Not saved because of a connection or permission error. Try again in a few minutes.',
     saveBlocked: 'Not saved. {n} fields are empty: fill them in or restore the default.',
   },
 });

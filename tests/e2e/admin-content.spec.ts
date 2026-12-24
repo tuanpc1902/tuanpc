@@ -130,7 +130,7 @@ test.describe('profile and links', () => {
     await shot(page, 'profile-dirty');
 
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-    await expect(page.getByText('Đã lưu. Trang chủ sẽ cập nhật sau vài giây.')).toBeVisible();
+    await expect(page.getByText('Đã lưu. Trang chủ đã dùng thông tin mới.')).toBeVisible();
     await expect.poll(() => storedDocument('constants/main'), { timeout: 15_000 }).toContain('hr-test@example.test');
 
     await page.goto('/');
