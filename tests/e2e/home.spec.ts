@@ -151,6 +151,14 @@ test.describe('ghost', () => {
     expect(x(right[0])).toBeGreaterThan(0);
   });
 
+  test('looks around by itself when nobody points at it', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.home-hero .ghost-pupil')).toHaveCount(2);
+    await expect
+      .poll(async () => (await transforms(page)).every((t) => t.includes('translate')), { timeout: 9000 })
+      .toBe(true);
+  });
+
   test('stays still with prefers-reduced-motion', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce', baseURL });
     const page = await context.newPage();
@@ -159,7 +167,8 @@ test.describe('ghost', () => {
     const box = (await page.locator('.home-hero .ghost').boundingBox())!;
     await page.mouse.move(5, box.y + box.height / 2);
     await page.mouse.move(page.viewportSize()!.width - 5, box.y + 20);
-    await page.waitForTimeout(300);
+    // Longer than the ghost's idle delay (3.5 s), so it would be looking around by now.
+    await page.waitForTimeout(5000);
     expect((await transforms(page)).every((t) => t === '')).toBe(true);
     await context.close();
   });
@@ -334,18 +343,20 @@ test.describe('first screen', () => {
 });
 
 test.describe('touch', () => {
-  test('ghost stays put on touch and nothing throws', async ({ browser, baseURL }) => {
+  test('a tap makes the ghost look at it and widen its eyes, within the eye, with no errors', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ ...devices['Pixel 5'], locale: 'vi-VN', baseURL });
     const page = await context.newPage();
     const errors = watchErrors(page);
     await page.goto('/');
     await expect(page.locator('.home-hero .ghost-pupil')).toHaveCount(2);
     const box = (await page.locator('.home-hero .ghost').boundingBox())!;
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await page.touchscreen.tap(5, 5);
-    await page.waitForTimeout(300);
-    const transforms = await page.locator('.ghost-pupil').evaluateAll((els) => els.map((el) => (el as SVGElement).style.transform));
-    expect(transforms.every((t) => t === '')).toBe(true);
+    await page.touchscreen.tap(box.x + 8, box.y + box.height - 8);
+    await expect
+      .poll(async () => (await page.locator('.ghost-pupil').evaluateAll((els) => els.map((el) => (el as SVGElement).style.transform)))[0])
+      .toMatch(/translate\(.*\)/);
+    const [transform] = await page.locator('.ghost-pupil').evaluateAll((els) => els.map((el) => (el as SVGElement).style.transform));
+    const [x, y] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(transform)!.slice(1).map(Number);
+    expect(Math.hypot(x, y)).toBeLessThanOrEqual(9.01); // never leaves the eye
     const { scroll, client } = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,
@@ -354,17 +365,32 @@ test.describe('touch', () => {
     expect(errors).toEqual([]);
     await context.close();
   });
+
+  test('on touch with reduced motion, a tap changes nothing', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ ...devices['Pixel 5'], locale: 'vi-VN', reducedMotion: 'reduce', baseURL });
+    const page = await context.newPage();
+    await page.goto('/');
+    const box = (await page.locator('.home-hero .ghost').boundingBox())!;
+    await page.touchscreen.tap(box.x + 8, box.y + box.height - 8);
+    await page.waitForTimeout(400);
+    const transforms = await page.locator('.ghost-pupil').evaluateAll((els) => els.map((el) => (el as SVGElement).style.transform));
+    expect(transforms.every((t) => t === '')).toBe(true);
+    await context.close();
+  });
 });
 
 test.describe('print', () => {
-  // TODO(print): remove fixme once the print stylesheet from the SEO branch is merged.
-  test.fixme('hides the ghost and the header controls', async ({ page }) => {
+  test('hides the ghost, header controls and footer', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.home-ghost')).toBeHidden();
     await expect(page.locator('button.home-language')).toBeHidden();
     await expect(page.locator('a.home-skip')).toBeHidden();
+    await expect(page.locator('.home-hero .home-actions')).toBeHidden();
+    // The footer holds the print button, so hiding the footer hides the button too.
+    await expect(page.locator('.home-footer')).toBeHidden();
+    await expect(page.locator('.home-footer button, .home-footer [data-print]')).toBeHidden();
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('#contact')).toBeVisible();
   });
