@@ -64,11 +64,6 @@ function Admin() {
       children: <StatsManager />,
     },
     {
-      key: 'experience',
-      label: ta('expTab'),
-      children: <ExperienceManager />,
-    },
-    {
       key: 'translations',
       label: t('translationsManagement'),
       children: <TranslationsManager />,
@@ -77,6 +72,11 @@ function Admin() {
       key: 'constants',
       label: t('constantsManagement'),
       children: <ConstantsManager />,
+    },
+    {
+      key: 'experience',
+      label: ta('expTab'),
+      children: <ExperienceManager />,
     },
   ];
 
