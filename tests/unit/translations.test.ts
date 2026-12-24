@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getTranslation, translations } from '~alias~/lib/translations';
-import { SKILL_GROUPS, WORK_PRACTICES } from '~alias~/lib/profile';
+import { PUBLIC_REPOS, STACK_ROWS, WORK_PRACTICES } from '~alias~/lib/profile';
 
 const vi = translations.vi as Record<string, string>;
 const en = translations.en as Record<string, string>;
@@ -21,7 +21,8 @@ describe('translations', () => {
 
   it('defines every key the profile data refers to', () => {
     const keys = [
-      ...SKILL_GROUPS.map((g) => g.titleKey as string),
+      ...STACK_ROWS.map((r) => r.labelKey as string),
+      ...PUBLIC_REPOS.map((r) => r.textKey as string),
       ...WORK_PRACTICES.flatMap((p) => [p.titleKey as string, p.textKey as string]),
     ];
     expect(keys.filter((k) => !(k in vi) || !(k in en))).toEqual([]);

@@ -1,0 +1,67 @@
+.home-contact {
+  margin-top: 104px;
+  padding: 76px 0 60px;
+  border-radius: 44px 44px 0 0;
+  background: #fff;
+  color: var(--ink);
+
+  .home-contact-lead {
+    margin-top: 16px;
+    max-width: 52ch;
+    color: #3d3860;
+  }
+
+  // The one main action
+  .home-contact-email {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 18px 32px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: #fff;
+    font-size: clamp(18px, 5.2vw, 26px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: #2f2860;
+    }
+  }
+
+  .home-contact-other {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+
+    a,
+    button {
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: #ebe9f6;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background: #dcd8f0;
+      }
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .home-contact {
+    margin-top: 72px;
+    padding: 56px 0 48px;
+    border-radius: 28px 28px 0 0;
+
+    .home-contact-email {
+      display: block;
+      padding: 16px 20px;
+      text-align: center;
+    }
+  }
+}
