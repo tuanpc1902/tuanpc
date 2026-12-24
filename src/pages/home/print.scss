@@ -1,3 +1,17 @@
+// "Print / save as PDF" button in the footer: looks like the footer links beside it.
+.home-footer .home-print {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 // Print / "Save as PDF" version of the homepage: a light, resume-like document.
 // Hides the page chrome and decoration, shows link addresses, avoids awkward page breaks.
 @media print {
@@ -23,10 +37,13 @@
 
     // Chrome and decoration that mean nothing on paper
     .home-skip,
+    .home-print,
+    .home-language,
     .home-header,
     .home-ghost,
     .home-footer,
-    .home-hero .home-actions {
+    .home-hero .home-actions,
+    .home-facts > dl > div:last-child:not(:nth-child(-n + 3)) {
       display: none !important;
     }
 
@@ -77,6 +94,38 @@
       display: block !important;
       min-height: 0 !important;
       padding: 0 0 2mm !important;
+    }
+
+    // Role, experience and stack as one compact row; the email repeats in the contact block
+    .home-facts {
+      margin: 2mm 0 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+    }
+
+    .home-facts dl {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 0 8mm !important;
+      margin: 0 !important;
+    }
+
+    .home-facts dl > div {
+      display: flex !important;
+      gap: 1.5mm;
+      margin: 0 !important;
+    }
+
+    .home-facts dt,
+    .home-facts dd {
+      margin: 0 !important;
+      color: #1b1838 !important;
+      font-size: 10pt !important;
+    }
+
+    .home-facts dt::after {
+      content: ':';
     }
 
     .home-hero-text {
@@ -165,8 +214,9 @@
       word-break: break-all;
     }
 
-    a[href^='mailto:']:not(.home-button)::after {
-      content: ' (' attr(href) ')';
+    // The address is already the link text
+    a[href^='mailto:']::after {
+      content: none;
     }
 
     a[href^='#']::after {

@@ -143,6 +143,7 @@ export const translations = {
     homeFooterBuiltWith: 'Trang này viết bằng React và TypeScript.',
     homeFooterSource: 'Mã nguồn trang này',
     homeFooterNavLabel: 'Liên kết cuối trang',
+    seoPrint: 'In / lưu PDF',
   },
   en: {
     homeJavaHeadline: 'I build web applications in Java, from server to interface',
@@ -286,6 +287,7 @@ export const translations = {
     homeFooterBuiltWith: 'This site is built with React and TypeScript.',
     homeFooterSource: 'Source code of this site',
     homeFooterNavLabel: 'Footer links',
+    seoPrint: 'Print / save as PDF',
   },
 } as const;
 
