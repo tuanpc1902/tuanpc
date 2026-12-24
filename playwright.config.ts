@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import { baseConfig } from './playwright.base';
 
 // Homepage tests run against `vite preview` of a real production build with Firebase left
@@ -9,6 +9,15 @@ export default defineConfig({
   ...baseConfig,
   testMatch: ['home.spec.ts'],
   use: { ...baseConfig.use, baseURL: `http://127.0.0.1:${PORT}` },
+  projects: [
+    { name: 'desktop' },
+    // Phone emulation (touch, small screen). Runs only the tests whose title ends in @mobile.
+    {
+      name: 'mobile',
+      grep: /@mobile/,
+      use: { ...devices['Pixel 5'], locale: 'vi-VN', launchOptions: baseConfig.use?.launchOptions },
+    },
+  ],
   webServer: {
     command: `npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
