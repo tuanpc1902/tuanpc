@@ -6,6 +6,7 @@ import type { Language } from '~alias~/lib/translations';
 // so they do not show up in the admin Translations tab, which edits public-site text.
 export const adminStrings = {
   vi: {
+  adminSection: "Mục quản lý",
   adminNotConfiguredTitle: "Admin chưa được cấu hình",
   adminNotConfiguredText: "Chưa có cấu hình Firebase nên trang quản trị bị khóa. Hãy đặt các biến VITE_FIREBASE_* rồi build lại.",
   adminBackHome: "Về trang chủ",
@@ -103,6 +104,7 @@ export const adminStrings = {
   expLangEn: "Tiếng Anh",
   },
   en: {
+  adminSection: "Section",
   adminNotConfiguredTitle: "Admin is not configured",
   adminNotConfiguredText: "Firebase is not configured, so the admin panel is locked. Set the VITE_FIREBASE_* variables and rebuild.",
   adminBackHome: "Back to home",

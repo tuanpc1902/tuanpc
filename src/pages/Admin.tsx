@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Tabs, Button, message, Modal } from 'antd';
+import { Tabs, Select, Button, message, Modal } from 'antd';
 import { ReloadOutlined, LogoutOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import MetaTags from '~alias~/components/common/MetaTags';
@@ -122,7 +122,18 @@ function Admin() {
           </div>
         </div>
         <div className="admin-content">
+          {/* On narrow screens antd's overflow "…" button ends up inside the tablist, which is
+              invalid ARIA; there the tab bar is hidden (CSS) and this labelled select switches tabs. */}
+          <Select
+            className="admin-tab-select"
+            aria-label={ta('adminSection')}
+            value={activeTab}
+            onChange={setActiveTab}
+            options={tabItems.map(({ key, label }) => ({ value: key, label }))}
+            size="large"
+          />
           <Tabs
+            className="admin-tabs"
             activeKey={activeTab}
             onChange={setActiveTab}
             items={tabItems}

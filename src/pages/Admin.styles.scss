@@ -66,6 +66,22 @@
   margin: 0;
 }
 
+.admin-tab-select {
+  display: none;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+  .admin-tab-select {
+    display: flex;
+  }
+
+  .admin-tabs > .ant-tabs-nav {
+    display: none;
+  }
+}
+
 .admin-content {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
