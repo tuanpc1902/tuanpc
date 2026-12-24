@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { SKILL_GROUPS } from '~alias~/lib/profile';
+import { ALSO_USED, JAVA_STACK } from '~alias~/lib/profile';
 
-// Every technology listed in the skills section, once each
-const KNOWS_ABOUT = [...new Set(SKILL_GROUPS.flatMap((group) => group.items))];
+// The Java stack plus the other tools the skills section lists, once each
+const KNOWS_ABOUT = [...new Set([...JAVA_STACK, ...ALSO_USED])];
 
 /** schema.org Person data for search engines. Only facts already shown on the page. */
 const PersonJsonLd = memo(function PersonJsonLd({ sameAs }: { sameAs: string[] }) {

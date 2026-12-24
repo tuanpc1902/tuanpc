@@ -6,7 +6,7 @@ import Ghost from '~alias~/components/home/Ghost';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
 import { ENV_VARS, absoluteUrlOr } from '~alias~/lib/constants';
-import { experienceText } from '~alias~/lib/profile';
+import { GITHUB_USER, experienceText } from '~alias~/lib/profile';
 import Contact from './home/Contact';
 import Experience from './home/Experience';
 import HowIWork from './home/HowIWork';
