@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run type-check
       - run: npm run lint
+      - run: npm run lint
       - run: npm run build
       - run: npm test
 
@@ -42,7 +43,7 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Homepage e2e (production build, Firebase unconfigured)
+      - name: Homepage e2e (production build, Firebase unconfigured; desktop and phone projects)
         run: npm run test:e2e
       - name: Admin e2e (Firebase emulators)
         run: npm run test:e2e:admin
