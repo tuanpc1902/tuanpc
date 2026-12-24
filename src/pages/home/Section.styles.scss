@@ -1,0 +1,27 @@
+// Shared by Skills, HowIWork and Experience
+.home-section {
+  padding-top: 72px;
+  scroll-margin-top: 0;
+}
+
+// Wide screens: the section name stays in a left column while its content scrolls past
+@media (min-width: 1000px) {
+  .home-section {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 64px;
+    align-items: start;
+    padding-top: 96px;
+
+    > h2 {
+      position: sticky;
+      top: 32px;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .home-section {
+    padding-top: 60px;
+  }
+}
