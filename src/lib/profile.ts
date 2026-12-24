@@ -3,11 +3,11 @@ import type { translations } from '~alias~/lib/translations';
 type TranslationKey = keyof typeof translations.vi;
 type Localized = { vi: string; en: string };
 
-export interface SkillGroup {
-  titleKey: TranslationKey;
+export interface StackRow {
+  labelKey: TranslationKey;
   items: string[];
-  /** Shown across the full width, above the other groups */
-  main?: boolean;
+  /** Public repositories whose code uses these items */
+  repos: string[];
 }
 
 export interface Job {
@@ -42,25 +42,68 @@ export interface WorkPractice {
   repos: string[];
 }
 
+export interface PublicRepo {
+  name: string;
+  textKey: TranslationKey;
+  /** Only technology that is really in the repository (checked against its package.json / pom.xml) */
+  stack: string[];
+}
+
 export const GITHUB_USER = 'tuanpc1902';
 
-export const SKILL_GROUPS: SkillGroup[] = [
+/** Shown large above the evidence rows */
+export const JAVA_STACK = ['Java', 'Spring Boot', 'Spring MVC', 'Maven'];
+
+/**
+ * What the public repositories show. Versions come from their pom.xml / package.json / composer.json.
+ * Keep every row backed by at least one repository; things without one go in ALSO_USED.
+ */
+export const STACK_ROWS: StackRow[] = [
   {
-    titleKey: 'homeSkillsJava',
-    items: ['Java', 'Spring Boot', 'Spring MVC', 'JSP', 'Servlet', 'JPA', 'Hibernate', 'Maven', 'Gradle'],
-    main: true,
+    labelKey: 'homeSkills2RowSpring',
+    items: ['Java 17', 'Spring Boot 3.4, 4.1', 'Spring MVC', 'JdbcTemplate', 'MySQL stored procedures', 'Maven'],
+    repos: ['spring-test-example', 'user-login-fail-cleanup'],
   },
-  { titleKey: 'homeSkillsFrontend', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'] },
-  { titleKey: 'homeSkillsOtherBackend', items: ['Node.js', 'Express', 'Laravel'] },
-  { titleKey: 'homeSkillsData', items: ['MySQL', 'PostgreSQL', 'SQLite', 'Redis', 'Firebase', 'Supabase'] },
-  { titleKey: 'homeSkillsDelivery', items: ['JUnit', 'Vitest', 'Playwright', 'Docker', 'GitHub Actions'] },
+  {
+    labelKey: 'homeSkills2RowJobs',
+    items: ['@Scheduled', 'ShedLock', 'Flyway', 'MySQL 8'],
+    repos: ['user-login-fail-cleanup'],
+  },
+  {
+    labelKey: 'homeSkills2RowTests',
+    items: ['JUnit 5', 'Mockito', 'MockMvc', 'Testcontainers', 'Vitest', 'Playwright'],
+    repos: ['spring-test-example', 'user-login-fail-cleanup', 'tiembanhkimnhu'],
+  },
+  {
+    labelKey: 'homeSkills2RowWeb',
+    items: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Drizzle ORM', 'SQLite'],
+    repos: ['tiembanhkimnhu', 'jira-assistant'],
+  },
+  {
+    labelKey: 'homeSkills2RowPhp',
+    items: ['Laravel 13', 'PostgreSQL', 'Redis', 'Meilisearch', 'Docker Compose', 'GitHub Actions'],
+    repos: ['giftcraft'],
+  },
 ];
 
+/** Part of the owner's stack, but not visible in the public repositories above */
+export const ALSO_USED = ['JSP', 'Servlet', 'JPA', 'Hibernate', 'Gradle', 'Express', 'Firebase', 'Supabase'];
+
 export const WORK_PRACTICES: WorkPractice[] = [
-  { titleKey: 'homeHowTestsTitle', textKey: 'homeHowTestsText', repos: ['spring-test-example', 'tiembanhkimnhu'] },
-  { titleKey: 'homeHowJobsTitle', textKey: 'homeHowJobsText', repos: ['user-login-fail-cleanup'] },
-  { titleKey: 'homeHowDeployTitle', textKey: 'homeHowDeployText', repos: ['giftcraft'] },
-  { titleKey: 'homeHowToolsTitle', textKey: 'homeHowToolsText', repos: ['Dev-Assistan', 'Jira-Assistant', 'slack-reply-thread'] },
+  { titleKey: 'homeWorkTestsTitle', textKey: 'homeWorkTestsText', repos: ['spring-test-example', 'tiembanhkimnhu'] },
+  { titleKey: 'homeWorkJobsTitle', textKey: 'homeWorkJobsText', repos: ['user-login-fail-cleanup'] },
+  { titleKey: 'homeWorkDeployTitle', textKey: 'homeWorkDeployText', repos: ['giftcraft', 'tiembanhkimnhu'] },
+  { titleKey: 'homeWorkToolsTitle', textKey: 'homeWorkToolsText', repos: ['dev-assistan', 'jira-assistant', 'slack-reply-thread'] },
+];
+
+export const PUBLIC_REPOS: PublicRepo[] = [
+  { name: 'spring-test-example', textKey: 'homeWorkRepoSpringTest', stack: ['Java 17', 'Spring Boot 3.4', 'JdbcTemplate', 'H2', 'JUnit 5', 'Mockito'] },
+  { name: 'user-login-fail-cleanup', textKey: 'homeWorkRepoCleanup', stack: ['Java 17', 'Spring Boot 4.1', 'MySQL 8', 'Flyway', 'ShedLock', 'Testcontainers'] },
+  { name: 'tiembanhkimnhu', textKey: 'homeWorkRepoBakery', stack: ['Next.js 16', 'React 19', 'TypeScript', 'SQLite', 'Drizzle ORM', 'Vitest', 'Playwright'] },
+  { name: 'giftcraft', textKey: 'homeWorkRepoGift', stack: ['Laravel 13', 'Next.js 16', 'PostgreSQL', 'Redis', 'Meilisearch', 'Docker'] },
+  { name: 'jira-assistant', textKey: 'homeWorkRepoJira', stack: ['React 19', 'TypeScript', 'Vite', 'Node.js'] },
+  { name: 'dev-assistan', textKey: 'homeWorkRepoDev', stack: ['JavaScript', 'Chrome extension', 'Jira Cloud'] },
+  { name: 'slack-reply-thread', textKey: 'homeWorkRepoSlack', stack: ['Next.js 15', 'React 19', 'Tailwind CSS 4', 'Slack API'] },
 ];
 
 /** Newest first, following the order set in the admin panel */

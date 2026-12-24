@@ -1,0 +1,67 @@
+.home-jobs {
+  margin-top: 40px;
+
+  > li {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+    padding-block: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  h3 {
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .home-job-period,
+  .home-job-company {
+    color: var(--fog);
+  }
+
+  .home-job-period {
+    padding-top: 4px;
+    font-size: 17px;
+  }
+
+  .home-job-company {
+    margin-top: 2px;
+    font-size: 18px;
+  }
+
+  ul {
+    margin-top: 14px;
+    padding-left: 20px;
+    list-style: disc;
+    max-width: 64ch;
+    color: var(--fog);
+
+    li + li {
+      margin-top: 6px;
+    }
+  }
+}
+
+@media (min-width: 1000px) {
+  .home-jobs {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-jobs > li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-block: 26px;
+  }
+}
