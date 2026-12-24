@@ -41,6 +41,28 @@ describe('validateJobs', () => {
   });
 });
 
+describe('validateJobs dates', () => {
+  it('accepts jobs with no dates, a start only, a range and a current job', () => {
+    expect(validateJobs([job()]).valid).toBe(true);
+    expect(validateJobs([job({ start: '2022-03' })]).valid).toBe(true);
+    expect(validateJobs([job({ start: '2022-03', end: '2024-08' })]).valid).toBe(true);
+    expect(validateJobs([job({ start: '2022-03', end: '2022-03' })]).valid).toBe(true);
+    expect(validateJobs([job({ start: '2022-03', current: true })]).valid).toBe(true);
+  });
+
+  it('rejects months that are not YYYY-MM', () => {
+    for (const bad of ['2022-13', '2022-00', '22-03', '2022/03', '2022-3', '']) {
+      expect(validateJobs([job({ start: bad })]).errors['jobs.0.start']).toBe('invalid');
+    }
+  });
+
+  it('rejects an end before the start, an end without a start, and an end on a current job', () => {
+    expect(validateJobs([job({ start: '2024-05', end: '2024-04' })]).errors['jobs.0.end']).toBe('before-start');
+    expect(validateJobs([job({ end: '2024-04' })]).errors['jobs.0.start']).toBe('required');
+    expect(validateJobs([job({ start: '2022-03', end: '2024-04', current: true })]).errors['jobs.0.end']).toBe('invalid');
+  });
+});
+
 describe('sortJobs', () => {
   it('orders by the order field without changing the input', () => {
     const input = [job({ id: 'b', order: 1 }), job({ id: 'a', order: 0 })];

@@ -1,0 +1,386 @@
+// Experience section. Fonts are in px: the page root is 62.5%.
+.exp-years {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.exp-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.exp-hint-tight {
+  margin: -6px 0 16px;
+}
+
+.exp-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #ff9c9c;
+}
+
+html.light .exp-error {
+  color: #b42318;
+}
+
+.exp-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.exp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exp-card {
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--bg-primary);
+
+  &.is-open {
+    border-color: var(--primary);
+  }
+
+  &.has-error {
+    border-color: #ff9c9c;
+  }
+}
+
+html.light .exp-card.has-error {
+  border-color: #b42318;
+}
+
+.exp-card-head {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 8px 0 0;
+}
+
+.exp-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 8px 6px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exp-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.exp-summary {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.exp-chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.exp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.exp-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.exp-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.exp-icon-danger {
+  color: #ff9c9c;
+}
+
+html.light .exp-icon-danger {
+  color: #b42318;
+}
+
+.exp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 0 12px 12px 56px;
+}
+
+.exp-body {
+  padding: 4px 16px 20px;
+  border-top: 1px solid var(--card-border);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.exp-field {
+  margin-top: 16px;
+}
+
+.exp-label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.exp-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color-hover);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+
+  &::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: #ff9c9c;
+  }
+}
+
+html.light .exp-input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+textarea.exp-input {
+  resize: vertical;
+}
+
+.exp-input:focus-visible,
+.exp-toggle:focus-visible,
+.exp-icon:focus-visible,
+.exp-check input:focus-visible,
+.exp-segment button:focus-visible,
+.exp-body .admin-btn:focus-visible,
+.admin-panel .admin-btn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.exp-pair,
+.exp-date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.exp-dates {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+
+  .exp-hint {
+    margin: 0;
+  }
+}
+
+.exp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 15px;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+  }
+}
+
+.exp-highlights {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--card-border);
+
+  > .admin-btn {
+    margin-top: 16px;
+  }
+}
+
+.exp-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+
+  .exp-pair {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exp-icon {
+    margin-top: 38px;
+  }
+}
+
+.exp-segment {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--primary);
+      color: #fff;
+    }
+  }
+}
+
+// The real homepage section, on its own dark background
+.exp-preview.home {
+  min-height: 0;
+  padding: 8px 24px 40px;
+  border-radius: 12px;
+  font-size: 16px;
+
+  .home-section {
+    padding-top: 32px;
+    width: 100%;
+  }
+
+  .home-section > h2 {
+    position: static;
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .exp-pair,
+  .exp-date-row {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-pills {
+    padding-left: 12px;
+  }
+
+  .exp-highlight {
+    flex-direction: column;
+    gap: 0;
+
+    .exp-icon {
+      align-self: flex-end;
+      margin-top: 8px;
+    }
+  }
+
+  .exp-card-head {
+    flex-wrap: wrap;
+    padding-right: 8px;
+  }
+
+  .exp-tools {
+    padding: 0 0 0 12px;
+  }
+
+  .exp-preview.home {
+    padding-inline: 12px;
+  }
+}

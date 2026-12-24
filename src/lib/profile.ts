@@ -19,7 +19,16 @@ export interface Job {
   role: Localized;
   company: string;
   highlights: Localized[];
+  /** First month at this job, "YYYY-MM". Jobs saved before this field existed have none. */
+  start?: string;
+  /** Last month at this job, "YYYY-MM". Left out while the job is current. */
+  end?: string;
+  /** Still working here. Then `end` is left out. */
+  current?: boolean;
 }
+
+/** A month as "YYYY-MM" (month 01 to 12). The same pattern is in firestore.rules. */
+export const MONTH_PATTERN = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
 
 /**
  * Size limits for jobs entered in the admin panel.
@@ -114,11 +123,49 @@ export const sortJobs = (jobs: Job[]): Job[] => [...jobs].sort((a, b) => a.order
 export const JOBS: Job[] = [];
 
 // Month the career started (4 years 8 months before December 2026). Months count from 0.
-const CAREER_START = { year: 2022, month: 3 };
+// Used only while no saved job has a start month.
+export const CAREER_START = { year: 2022, month: 3 };
 
-/** Time worked so far, such as "4 năm 8 tháng" or "4 years and 8 months". */
-export function experienceText(language: 'vi' | 'en', now = new Date()): string {
-  const months = (now.getFullYear() - CAREER_START.year) * 12 + now.getMonth() - CAREER_START.month;
+/** "2022-03" to { year: 2022, month: 2 } (month counts from 0), or null when it is not a month. */
+export function parseMonth(value: string | undefined): { year: number; month: number } | null {
+  if (!value || !MONTH_PATTERN.test(value)) return null;
+  return { year: Number(value.slice(0, 4)), month: Number(value.slice(5, 7)) - 1 };
+}
+
+/** The earliest start month among jobs, or the fixed CAREER_START when no job has one. */
+export function careerStart(jobs: Job[] = []): { year: number; month: number } {
+  const starts = jobs
+    .map((job) => parseMonth(job.start))
+    .filter((m): m is { year: number; month: number } => m !== null)
+    .sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
+  return starts[0] ?? CAREER_START;
+}
+
+/** "03/2022" for "2022-03". */
+const monthLabel = (value: string, language: 'vi' | 'en'): string => {
+  const m = parseMonth(value);
+  if (!m) return '';
+  if (language === 'vi') return `${String(m.month + 1).padStart(2, '0')}/${m.year}`;
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${names[m.month]} ${m.year}`;
+};
+
+/** Period text built from the dates, such as "03/2022 - nay" or "Mar 2022 - Aug 2024". Empty without a start month. */
+export function periodFromDates(job: Pick<Job, 'start' | 'end' | 'current'>, language: 'vi' | 'en'): string {
+  if (!parseMonth(job.start)) return '';
+  const from = monthLabel(job.start as string, language);
+  if (job.current) return `${from} - ${language === 'vi' ? 'nay' : 'present'}`;
+  const to = job.end ? monthLabel(job.end, language) : '';
+  return to ? `${from} - ${to}` : from;
+}
+
+/**
+ * Time worked so far, such as "4 năm 8 tháng" or "4 years and 8 months".
+ * Counts from the earliest start month among `jobs`; with no dated job it counts from CAREER_START.
+ */
+export function experienceText(language: 'vi' | 'en', now = new Date(), jobs: Job[] = []): string {
+  const start = careerStart(jobs);
+  const months = Math.max(0, (now.getFullYear() - start.year) * 12 + now.getMonth() - start.month);
   const years = Math.floor(months / 12);
   const rest = months % 12;
 

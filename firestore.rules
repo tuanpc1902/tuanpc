@@ -86,8 +86,20 @@ service cloud.firestore {
              v.en.size() <= max;
     }
 
+    // Optional dates are "YYYY-MM". Jobs saved before they existed have none. A current job has no end.
+    function isMonth(v) {
+      return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function hasValidDates(job) {
+      return (!('start' in job) || isMonth(job.start)) &&
+             (!('end' in job) || (isMonth(job.end) && 'start' in job && job.end >= job.start)) &&
+             (!('current' in job) || (job.current is bool && (!job.current || !('end' in job))));
+    }
+
     function isValidJob(job) {
-      return job.keys().hasOnly(['id', 'order', 'company', 'period', 'role', 'highlights']) &&
+      return job.keys().hasOnly(['id', 'order', 'company', 'period', 'role', 'highlights', 'start', 'end', 'current']) &&
+             hasValidDates(job) &&
              job.id is string && job.id.size() >= 1 && job.id.size() <= 64 &&
              job.order is int && job.order >= 0 && job.order < 8 &&
              job.company is string && job.company.size() >= 1 && job.company.size() <= 120 &&
