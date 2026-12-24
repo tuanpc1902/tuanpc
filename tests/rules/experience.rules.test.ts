@@ -55,8 +55,9 @@ describe('experience rules', () => {
   it('anyone can read an experience doc', async () => { await assertSucceeds(getDoc(ref(anon()))); });
   it('admin can write a valid job', async () => { await assertSucceeds(setDoc(ref(admin()), job())); });
   it('admin can write all 8 slots in one batch', async () => {
-    const b = writeBatch(admin());
-    for (let i = 0; i < 8; i++) b.set(ref(admin(), `job-${i}`), job({ id: `id-${i}`, order: i }));
+    const db = admin();
+    const b = writeBatch(db);
+    for (let i = 0; i < 8; i++) b.set(ref(db, `job-${i}`), job({ id: `id-${i}`, order: i }));
     await assertSucceeds(b.commit());
   });
   it('admin can write an empty English field', async () => {
@@ -71,13 +72,14 @@ describe('experience rules', () => {
   });
   it('admin can delete a slot', async () => { await assertSucceeds(deleteDoc(ref(admin()))); });
   it('admin batch with sets and deletes (as the editor saves)', async () => {
-    const b = writeBatch(admin());
-    b.set(ref(admin(), 'job-0'), job());
-    for (let i = 1; i < 8; i++) b.delete(ref(admin(), `job-${i}`));
+    const db = admin();
+    const b = writeBatch(db);
+    b.set(ref(db, 'job-0'), job());
+    for (let i = 1; i < 8; i++) b.delete(ref(db, `job-${i}`));
     await assertSucceeds(b.commit());
   });
 
-  it('stranger (signed in, not admin()) cannot write', async () => { await assertFails(setDoc(ref(user()), job())); });
+  it('stranger (signed in, not admin) cannot write', async () => { await assertFails(setDoc(ref(user()), job())); });
   it('anonymous cannot write', async () => { await assertFails(setDoc(ref(anon()), job())); });
   it('stranger cannot delete', async () => { await assertFails(deleteDoc(ref(user()))); });
   it('anonymous cannot delete', async () => { await assertFails(deleteDoc(ref(anon()))); });
