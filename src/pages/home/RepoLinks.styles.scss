@@ -1,22 +1,39 @@
 .home-repos {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin-top: 12px;
-  font-size: 16px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 15px;
+
+  > span {
+    margin-right: 4px;
+    color: var(--fog);
+  }
 
   a {
-    padding-block: 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
     color: #fff;
     font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
-    text-underline-offset: 5px;
+    text-decoration: none;
     overflow-wrap: anywhere;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
-      text-decoration-color: currentColor;
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.1);
     }
+  }
+}
+
+// Fingers need more room than a pointer
+@media (pointer: coarse) {
+  .home-repos a {
+    min-height: 44px;
   }
 }
