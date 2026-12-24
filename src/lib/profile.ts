@@ -89,6 +89,18 @@ export const STACK_ROWS: StackRow[] = [
 /** Part of the owner's stack, but not visible in the public repositories above */
 export const ALSO_USED = ['JSP', 'Servlet', 'JPA', 'Hibernate', 'Gradle', 'Express', 'Firebase', 'Supabase'];
 
+/** Plain technology names (no versions) for structured data such as schema.org knowsAbout */
+export const SKILL_NAMES = [
+  ...JAVA_STACK,
+  ...ALSO_USED.filter((name) => !['Express', 'Firebase', 'Supabase'].includes(name)),
+  'JUnit', 'Mockito', 'Testcontainers', 'Flyway', 'ShedLock', 'MySQL', 'PostgreSQL', 'SQLite', 'Redis', 'Meilisearch',
+  'React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Laravel', 'Vitest', 'Playwright', 'Docker',
+  'GitHub Actions', 'Express', 'Firebase', 'Supabase',
+];
+
+/** Kept for PersonJsonLd, which reads `items` of each group */
+export const SKILL_GROUPS = [{ items: SKILL_NAMES }];
+
 export const WORK_PRACTICES: WorkPractice[] = [
   { titleKey: 'homeWorkTestsTitle', textKey: 'homeWorkTestsText', repos: ['spring-test-example', 'tiembanhkimnhu'] },
   { titleKey: 'homeWorkJobsTitle', textKey: 'homeWorkJobsText', repos: ['user-login-fail-cleanup'] },
