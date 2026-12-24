@@ -4,22 +4,25 @@ import {
   getDoc,
   setDoc,
   getDocs,
+  writeBatch,
   deleteDoc,
   onSnapshot,
   QuerySnapshot,
   DocumentData,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '~alias~/lib/firebase';
-import { checkRateLimit, validateProject, validateTranslation, validateConstant, sanitizeString } from '~alias~/lib/utils/validation';
+import { checkRateLimit, validateProject, validateTranslation, validateConstant, validateJobs, sanitizeString } from '~alias~/lib/utils/validation';
 import { isCurrentUserAdmin } from '~alias~/lib/services/adminService';
 import { auditProjects, auditTranslations, auditConstants } from '~alias~/lib/services/auditService';
 import type { Project } from '~alias~/lib/projects';
+import { JOB_LIMITS, type Job } from '~alias~/lib/profile';
 
 // Collection names
 const COLLECTIONS = {
   PROJECTS: 'projects',
   TRANSLATIONS: 'translations',
   CONSTANTS: 'constants',
+  EXPERIENCE: 'experience',
 } as const;
 
 // Check if we should use Firestore or fallback to localStorage
@@ -505,6 +508,79 @@ export const constantsService = {
       return unsubscribe;
     } catch (error) {
       console.error('Error subscribing to constants:', error);
+      return null;
+    }
+  },
+};
+
+
+/**
+ * Experience service: work history entered in the admin panel.
+ * One document per job in slots job-0 ... job-7 (the slot is the position in the list),
+ * so each document stays small enough for the rules to validate in full.
+ * getAll() returns null when nothing was saved, so the homepage keeps its static fallback.
+ */
+const EXPERIENCE_STORAGE_KEY = 'admin_experience_jobs';
+const slotId = (index: number) => `job-${index}`;
+
+export const experienceService = {
+  async getAll(): Promise<Job[] | null> {
+    if (!shouldUseFirestore()) {
+      return localStorageFallback.get<Job[]>(EXPERIENCE_STORAGE_KEY);
+    }
+
+    try {
+      const snapshot = await getDocs(collection(db, COLLECTIONS.EXPERIENCE));
+      return snapshot.docs.map((d) => d.data() as Job).sort((a, b) => a.order - b.order);
+    } catch (error) {
+      console.error('Error fetching experience:', error);
+      return localStorageFallback.get<Job[]>(EXPERIENCE_STORAGE_KEY);
+    }
+  },
+
+  /** Replaces the whole list in one atomic batch. Throws when invalid, not an admin or the rules refuse. */
+  async setAll(jobs: Job[]): Promise<void> {
+    const validation = validateJobs(jobs);
+    if (!validation.valid) {
+      throw new Error(`Job validation failed: ${Object.keys(validation.errors).join(', ')}`);
+    }
+
+    const rateLimitCheck = checkRateLimit();
+    if (!rateLimitCheck.allowed) {
+      const resetIn = Math.ceil((rateLimitCheck.resetAt - Date.now()) / 1000);
+      throw new Error(`Rate limit exceeded. Please try again in ${resetIn} seconds.`);
+    }
+
+    if (!shouldUseFirestore()) {
+      localStorageFallback.set<Job[]>(EXPERIENCE_STORAGE_KEY, jobs);
+      return;
+    }
+
+    if (!(await isCurrentUserAdmin())) {
+      throw new Error('Only an admin can save work experience.');
+    }
+
+    const batch = writeBatch(db);
+    jobs.forEach((job, index) => batch.set(doc(db, COLLECTIONS.EXPERIENCE, slotId(index)), job));
+    // Free the slots after the last job (deleting a missing document is harmless)
+    for (let index = jobs.length; index < JOB_LIMITS.maxJobs; index++) {
+      batch.delete(doc(db, COLLECTIONS.EXPERIENCE, slotId(index)));
+    }
+    await batch.commit();
+    localStorageFallback.set<Job[]>(EXPERIENCE_STORAGE_KEY, jobs);
+  },
+
+  subscribe(callback: (jobs: Job[]) => void): (() => void) | null {
+    if (!shouldUseFirestore()) return () => {};
+
+    try {
+      return onSnapshot(
+        collection(db, COLLECTIONS.EXPERIENCE),
+        (snapshot) => callback(snapshot.docs.map((d) => d.data() as Job).sort((a, b) => a.order - b.order)),
+        (error) => console.error('Error subscribing to experience:', error)
+      );
+    } catch (error) {
+      console.error('Error subscribing to experience:', error);
       return null;
     }
   },

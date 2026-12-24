@@ -11,6 +11,7 @@ import ProjectsManager from '~alias~/components/admin/ProjectsManager';
 import TranslationsManager from '~alias~/components/admin/TranslationsManager';
 import ConstantsManager from '~alias~/components/admin/ConstantsManager';
 import StatsManager from '~alias~/components/admin/StatsManager';
+import ExperienceManager from '~alias~/components/admin/ExperienceManager';
 import './Admin.styles.scss';
 
 function Admin() {
@@ -59,6 +60,11 @@ function Admin() {
       key: 'stats',
       label: language === 'vi' ? 'Thống kê' : 'Statistics',
       children: <StatsManager />,
+    },
+    {
+      key: 'experience',
+      label: language === 'vi' ? 'Kinh nghiệm' : 'Experience',
+      children: <ExperienceManager />,
     },
     {
       key: 'translations',

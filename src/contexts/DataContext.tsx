@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback,
 import { Project } from '~alias~/lib/projects';
 import { translations, Language } from '~alias~/lib/translations';
 import { ENV_VARS, withoutRetiredCv } from '~alias~/lib/constants';
+import { JOBS, sortJobs, type Job } from '~alias~/lib/profile';
 
 // Firebase is large, so pages render with defaults first and load it afterwards
 const loadServices = () => import('~alias~/lib/services/firestoreService');
@@ -28,6 +29,8 @@ interface DataContextType {
   projects: Project[];
   translations: typeof translations;
   constants: typeof ENV_VARS & Record<string, string>;
+  /** Work experience: saved in the admin panel, else the static fallback in lib/profile.ts */
+  jobs: Job[];
   isLoading: boolean;
   updateProjects: (projects: Project[]) => void;
   addProject: (project: Project) => void;
@@ -38,6 +41,8 @@ interface DataContextType {
   toggleHideProject: (id: string) => void;
   updateTranslations: (lang: Language, key: string, value: string) => void;
   updateConstants: (key: string, value: string) => void;
+  /** Saves the job list to Firestore; rejects when the save fails */
+  saveJobs: (jobs: Job[]) => Promise<void>;
   resetData: () => void;
 }
 
@@ -47,6 +52,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [appTranslations, setAppTranslations] = useState<typeof translations>(translations);
   const [constants, setConstants] = useState<typeof ENV_VARS & Record<string, string>>(ENV_VARS);
+  const [jobs, setJobs] = useState<Job[]>(JOBS);
   const [isLoading, setIsLoading] = useState(true);
   const isSyncingProjects = useRef(false);
   const isSyncingTranslations = useRef(false);
@@ -58,17 +64,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
     let unsubscribeProjects: (() => void) | null = null;
     let unsubscribeTranslations: (() => void) | null = null;
     let unsubscribeConstants: (() => void) | null = null;
+    let unsubscribeExperience: (() => void) | null = null;
 
     const initializeData = async () => {
       try {
-        const { projectsService, translationsService, constantsService } = await loadServices();
+        const { projectsService, translationsService, constantsService, experienceService } = await loadServices();
         if (cancelled) return;
 
         // Load initial data
-        const [loadedProjects, loadedTranslations, loadedConstants] = await Promise.all([
+        const [loadedProjects, loadedTranslations, loadedConstants, loadedJobs] = await Promise.all([
           projectsService.getAll(),
           translationsService.get(),
           constantsService.get(),
+          experienceService.getAll(),
         ]);
 
         if (cancelled) return;
@@ -93,6 +101,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setProjects(nextProjects);
         setAppTranslations(nextTranslations);
         setConstants(nextConstants);
+        if (loadedJobs?.length) setJobs(sortJobs(loadedJobs));
 
         // Save the merged data so new fields reach Firestore (does nothing unless an admin is signed in)
         await Promise.all([
@@ -131,6 +140,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
           }
         });
 
+        unsubscribeExperience = experienceService.subscribe((updatedJobs: Job[]) =>
+          setJobs(updatedJobs.length ? sortJobs(updatedJobs) : JOBS)
+        );
+
         unsubscribeConstants = constantsService.subscribe((updatedConstants: any) => {
           if (updatedConstants) {
             isSyncingConstants.current = true;
@@ -158,6 +171,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (unsubscribeProjects) unsubscribeProjects();
       if (unsubscribeTranslations) unsubscribeTranslations();
       if (unsubscribeConstants) unsubscribeConstants();
+      if (unsubscribeExperience) unsubscribeExperience();
     };
   }, []);
 
@@ -350,6 +364,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const saveJobs = useCallback(async (nextJobs: Job[]) => {
+    const { experienceService } = await loadServices();
+    await experienceService.setAll(nextJobs);
+    setJobs(nextJobs.length ? sortJobs(nextJobs) : JOBS);
+  }, []);
+
   const resetData = useCallback(async () => {
     try {
       const { projectsService, translationsService, constantsService } = await loadServices();
@@ -372,6 +392,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         projects,
         translations: appTranslations,
         constants,
+        jobs,
         isLoading,
         updateProjects,
         addProject,
@@ -382,6 +403,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         toggleHideProject,
         updateTranslations,
         updateConstants,
+        saveJobs,
         resetData,
       }}
     >

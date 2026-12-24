@@ -6,7 +6,7 @@ import Ghost from '~alias~/components/home/Ghost';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
 import { ENV_VARS, absoluteUrlOr } from '~alias~/lib/constants';
-import { GITHUB_USER, JOBS, SKILL_GROUPS, WORK_PRACTICES, experienceText } from '~alias~/lib/profile';
+import { GITHUB_USER, SKILL_GROUPS, WORK_PRACTICES, experienceText } from '~alias~/lib/profile';
 import './Home.styles.scss';
 
 // react-pdf and antd load only when someone opens the CV
@@ -21,9 +21,18 @@ const logClick = async (type: 'CV_OPEN' | 'PROFILE_GITHUB_CLICK', metadata: Reco
   }
 };
 
+/**
+ * Text for the current language. English falls back to Vietnamese only when it is empty,
+ * and the fallback is marked lang="vi" so screen readers and translators know.
+ */
+function pickText(text: { vi: string; en: string }, language: 'vi' | 'en') {
+  if (language === 'en' && !text.en.trim()) return { text: text.vi, lang: 'vi' as const };
+  return { text: text[language], lang: undefined };
+}
+
 function Home() {
   const { language, toggleLanguage } = useLanguageContext();
-  const { translations, constants } = useDataContext();
+  const { translations, constants, jobs } = useDataContext();
   const [cvOpened, setCvOpened] = useState(false);
   const [cvVisible, setCvVisible] = useState(false);
 
@@ -84,7 +93,7 @@ function Home() {
         <nav className="home-nav" aria-label={language === 'vi' ? 'Trang này' : 'This page'}>
           <a href="#skills">{t('homeSkills')}</a>
           <a href="#how-i-work">{t('homeHowIWork')}</a>
-          {JOBS.length > 0 && <a href="#experience">{t('homeExperience')}</a>}
+          {jobs.length > 0 && <a href="#experience">{t('homeExperience')}</a>}
           <a href="#contact">{t('homeContact')}</a>
         </nav>
         <button type="button" className="home-language" onClick={toggleLanguage} lang={language === 'vi' ? 'en' : 'vi'}>
@@ -141,23 +150,30 @@ function Home() {
           </ul>
         </section>
 
-        {JOBS.length > 0 && (
+        {jobs.length > 0 && (
           <section id="experience" className="home-section home-width" aria-labelledby="experience-title">
             <h2 id="experience-title">{t('homeExperience')}</h2>
             <ol className="home-jobs">
-              {JOBS.map((job) => (
-                <li key={`${job.company}-${job.period.vi}`}>
-                  <p className="home-job-period">{job.period[language]}</p>
-                  <div>
-                    <h3>{job.role[language]}, {job.company}</h3>
-                    <ul>
-                      {job.highlights.map((highlight) => (
-                        <li key={highlight.vi}>{highlight[language]}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              ))}
+              {jobs.map((job) => {
+                const period = pickText(job.period, language);
+                const role = pickText(job.role, language);
+                return (
+                  <li key={job.id}>
+                    <p className="home-job-period" lang={period.lang}>{period.text}</p>
+                    <div>
+                      <h3>
+                        <span lang={role.lang}>{role.text}</span>, {job.company}
+                      </h3>
+                      <ul>
+                        {job.highlights.map((highlight, index) => {
+                          const item = pickText(highlight, language);
+                          return <li key={index} lang={item.lang}>{item.text}</li>;
+                        })}
+                      </ul>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         )}
