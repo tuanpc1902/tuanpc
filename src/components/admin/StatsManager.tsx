@@ -1,12 +1,13 @@
 import { memo, useState, useMemo } from 'react';
-import { Card, Form, Input, Button, message, Space, Divider, Switch, InputNumber } from 'antd';
+import { Card, Form, Input, Button, message, Space, Divider, Switch, InputNumber, theme } from 'antd';
 import { SaveOutlined, ReloadOutlined, ThunderboltOutlined, EditOutlined } from '@ant-design/icons';
 import { useDataContext } from '~alias~/contexts/DataContext';
-import { useLanguageContext } from '~alias~/contexts/LanguageContext';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './StatsManager.styles.scss';
 
 function StatsManager() {
-  const { language } = useLanguageContext();
+  const ta = useAdminT();
+  const { token } = theme.useToken();
   const { constants, updateConstants, projects } = useDataContext();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
@@ -55,11 +56,11 @@ function StatsManager() {
       });
 
       message.success(
-        language === 'vi' ? 'Đã cập nhật thống kê!' : 'Stats updated successfully!'
+        ta('adminStatsUpdatedSuccessfully')
       );
     } catch (error) {
       message.error(
-        language === 'vi' ? 'Cập nhật thất bại!' : 'Update failed!'
+        ta('adminUpdateFailed')
       );
     } finally {
       setLoading(false);
@@ -75,7 +76,7 @@ function StatsManager() {
       STAT_TECHNOLOGIES_VALUE: constants.STAT_TECHNOLOGIES_VALUE || '15+',
       STAT_STATUS_VALUE: constants.STAT_STATUS_VALUE || 'Active',
     });
-    message.info(language === 'vi' ? 'Đã đặt lại giá trị' : 'Values reset');
+    message.info(ta('adminValuesReset'));
   };
 
   return (
@@ -84,15 +85,13 @@ function StatsManager() {
         title={
           <Space>
             <span className="title-icon">📊</span>
-            <span>{language === 'vi' ? 'Quản lý thống kê' : 'Stats Management'}</span>
+            <span>{ta('adminStatsManagement')}</span>
           </Space>
         }
         className="stats-manager-card"
       >
         <p className="stats-description">
-          {language === 'vi'
-            ? 'Cấu hình các giá trị thống kê hiển thị trên trang chủ. Chọn chế độ tự động để giá trị được tính toán từ dữ liệu thực tế.'
-            : 'Configure the statistics values displayed on the home page. Enable auto mode to calculate values from actual data.'}
+          {ta('adminConfigureTheStatisticsValuesDisplayed')}
         </p>
 
         <Divider />
@@ -116,16 +115,16 @@ function StatsManager() {
               label={
                 <Space>
                   <span>📅</span>
-                  <span>{language === 'vi' ? 'Năm bắt đầu' : 'Start Year'}</span>
+                  <span>{ta('adminStartYear')}</span>
                 </Space>
               }
               rules={[
                 {
                   required: true,
-                  message: language === 'vi' ? 'Vui lòng nhập năm' : 'Please enter year',
+                  message: ta('adminPleaseEnterYear'),
                 },
               ]}
-              tooltip={language === 'vi' ? 'Năm bắt đầu làm việc, dùng để tự động tính số năm kinh nghiệm' : 'The year you started working, used to automatically calculate years of experience'}
+              tooltip={ta('adminTheYearYouStartedWorking')}
             >
               <InputNumber
                 placeholder="2022"
@@ -141,30 +140,30 @@ function StatsManager() {
               label={
                 <Space>
                   <span>📦</span>
-                  <span>{language === 'vi' ? 'Dự án' : 'Projects'}</span>
+                  <span>{ta('adminProjects')}</span>
                 </Space>
               }
             >
-              <Space direction="vertical" style={{ width: '100%' }}>
+              <Space orientation="vertical" style={{ width: '100%' }}>
                 <Form.Item
                   name="STAT_PROJECTS_AUTO"
                   valuePropName="checked"
                   style={{ marginBottom: 8 }}
                 >
                   <Space>
-                    <Switch />
-                    <ThunderboltOutlined style={{ color: watchedValues.STAT_PROJECTS_AUTO ? '#1890ff' : '#999' }} />
-                    <span style={{ fontSize: '13px', color: watchedValues.STAT_PROJECTS_AUTO ? '#1890ff' : '#666' }}>
-                      {language === 'vi' ? 'Tự động đếm từ danh sách dự án' : 'Auto-count from project list'}
+                    <Switch aria-label={ta('adminAutocountFromProjectList')} />
+                    <ThunderboltOutlined style={{ color: watchedValues.STAT_PROJECTS_AUTO ? token.colorLink : token.colorTextTertiary }} />
+                    <span style={{ fontSize: '13px', color: watchedValues.STAT_PROJECTS_AUTO ? token.colorLink : token.colorTextSecondary }}>
+                      {ta('adminAutocountFromProjectList')}
                     </span>
                   </Space>
                 </Form.Item>
                 {watchedValues.STAT_PROJECTS_AUTO ? (
-                  <div style={{ padding: '8px 12px', background: '#f0f2f5', borderRadius: '6px', fontSize: '13px' }}>
+                  <div style={{ padding: '8px 12px', background: token.colorFillTertiary, borderRadius: '6px', fontSize: '13px' }}>
                     <Space>
-                      <ThunderboltOutlined style={{ color: '#52c41a' }} />
-                      <span>{language === 'vi' ? 'Giá trị tự động:' : 'Auto value:'}</span>
-                      <strong style={{ color: '#1890ff' }}>{autoValues.projects}</strong>
+                      <ThunderboltOutlined style={{ color: token.colorSuccess }} />
+                      <span>{ta('adminAutoValue')}</span>
+                      <strong style={{ color: token.colorLink }}>{autoValues.projects}</strong>
                     </Space>
                   </div>
                 ) : (
@@ -173,7 +172,7 @@ function StatsManager() {
                     rules={[
                       {
                         required: !watchedValues.STAT_PROJECTS_AUTO,
-                        message: language === 'vi' ? 'Vui lòng nhập giá trị' : 'Please enter value',
+                        message: ta('adminPleaseEnterValue'),
                       },
                     ]}
                     style={{ marginBottom: 0 }}
@@ -194,30 +193,30 @@ function StatsManager() {
               label={
                 <Space>
                   <span>⭐</span>
-                  <span>{language === 'vi' ? 'Công nghệ' : 'Technologies'}</span>
+                  <span>{ta('adminTechnologies')}</span>
                 </Space>
               }
             >
-              <Space direction="vertical" style={{ width: '100%' }}>
+              <Space orientation="vertical" style={{ width: '100%' }}>
                 <Form.Item
                   name="STAT_TECHNOLOGIES_AUTO"
                   valuePropName="checked"
                   style={{ marginBottom: 8 }}
                 >
                   <Space>
-                    <Switch />
-                    <ThunderboltOutlined style={{ color: watchedValues.STAT_TECHNOLOGIES_AUTO ? '#1890ff' : '#999' }} />
-                    <span style={{ fontSize: '13px', color: watchedValues.STAT_TECHNOLOGIES_AUTO ? '#1890ff' : '#666' }}>
-                      {language === 'vi' ? 'Tự động đếm từ tags dự án' : 'Auto-count from project tags'}
+                    <Switch aria-label={ta('adminAutocountFromProjectTags')} />
+                    <ThunderboltOutlined style={{ color: watchedValues.STAT_TECHNOLOGIES_AUTO ? token.colorLink : token.colorTextTertiary }} />
+                    <span style={{ fontSize: '13px', color: watchedValues.STAT_TECHNOLOGIES_AUTO ? token.colorLink : token.colorTextSecondary }}>
+                      {ta('adminAutocountFromProjectTags')}
                     </span>
                   </Space>
                 </Form.Item>
                 {watchedValues.STAT_TECHNOLOGIES_AUTO ? (
-                  <div style={{ padding: '8px 12px', background: '#f0f2f5', borderRadius: '6px', fontSize: '13px' }}>
+                  <div style={{ padding: '8px 12px', background: token.colorFillTertiary, borderRadius: '6px', fontSize: '13px' }}>
                     <Space>
-                      <ThunderboltOutlined style={{ color: '#52c41a' }} />
-                      <span>{language === 'vi' ? 'Giá trị tự động:' : 'Auto value:'}</span>
-                      <strong style={{ color: '#1890ff' }}>{autoValues.technologies}</strong>
+                      <ThunderboltOutlined style={{ color: token.colorSuccess }} />
+                      <span>{ta('adminAutoValue')}</span>
+                      <strong style={{ color: token.colorLink }}>{autoValues.technologies}</strong>
                     </Space>
                   </div>
                 ) : (
@@ -226,7 +225,7 @@ function StatsManager() {
                     rules={[
                       {
                         required: !watchedValues.STAT_TECHNOLOGIES_AUTO,
-                        message: language === 'vi' ? 'Vui lòng nhập giá trị' : 'Please enter value',
+                        message: ta('adminPleaseEnterValue'),
                       },
                     ]}
                     style={{ marginBottom: 0 }}
@@ -248,13 +247,13 @@ function StatsManager() {
               label={
                 <Space>
                   <span>🚀</span>
-                  <span>{language === 'vi' ? 'Trạng thái' : 'Status'}</span>
+                  <span>{ta('adminStatus')}</span>
                 </Space>
               }
               rules={[
                 {
                   required: true,
-                  message: language === 'vi' ? 'Vui lòng nhập giá trị' : 'Please enter value',
+                  message: ta('adminPleaseEnterValue'),
                 },
               ]}
             >
@@ -275,7 +274,7 @@ function StatsManager() {
               onClick={handleReset}
               size="large"
             >
-              {language === 'vi' ? 'Đặt lại' : 'Reset'}
+              {ta('adminReset')}
             </Button>
             <Button
               type="primary"
@@ -284,24 +283,24 @@ function StatsManager() {
               loading={loading}
               size="large"
             >
-              {language === 'vi' ? 'Lưu thay đổi' : 'Save Changes'}
+              {ta('adminSaveChanges')}
             </Button>
           </div>
         </Form>
 
         <div className="stats-preview">
-          <h4>{language === 'vi' ? '👀 Xem trước:' : '👀 Preview:'}</h4>
+          <h2 className="preview-title">{ta('adminPreview')}</h2>
           <div className="preview-grid">
             <div className="preview-stat">
-              <div className="preview-icon">�</div>
+              <div className="preview-icon">📅</div>
               <div className="preview-value">{autoValues.years}</div>
               <div className="preview-label">
-                {language === 'vi' ? 'Năm kinh nghiệm' : 'Years Experience'}
+                {ta('adminYearsExperience')}
               </div>
               <div className="preview-mode">
-                <ThunderboltOutlined style={{ fontSize: '12px', color: '#52c41a' }} />
-                <span style={{ fontSize: '11px', color: '#999' }}>
-                  {language === 'vi' ? 'Tự động' : 'Auto'}
+                <ThunderboltOutlined style={{ fontSize: '12px', color: token.colorSuccess }} />
+                <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                  {ta('adminAuto')}
                 </span>
               </div>
             </div>
@@ -313,21 +312,21 @@ function StatsManager() {
                   : (watchedValues.STAT_PROJECTS_VALUE || constants.STAT_PROJECTS_VALUE || '10+')}
               </div>
               <div className="preview-label">
-                {language === 'vi' ? 'Dự án' : 'Projects'}
+                {ta('adminProjects')}
               </div>
               <div className="preview-mode">
                 {watchedValues.STAT_PROJECTS_AUTO ? (
                   <>
-                    <ThunderboltOutlined style={{ fontSize: '12px', color: '#52c41a' }} />
-                    <span style={{ fontSize: '11px', color: '#999' }}>
-                      {language === 'vi' ? 'Tự động' : 'Auto'}
+                    <ThunderboltOutlined style={{ fontSize: '12px', color: token.colorSuccess }} />
+                    <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                      {ta('adminAuto')}
                     </span>
                   </>
                 ) : (
                   <>
-                    <EditOutlined style={{ fontSize: '12px', color: '#1890ff' }} />
-                    <span style={{ fontSize: '11px', color: '#999' }}>
-                      {language === 'vi' ? 'Thủ công' : 'Manual'}
+                    <EditOutlined style={{ fontSize: '12px', color: token.colorLink }} />
+                    <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                      {ta('adminManual')}
                     </span>
                   </>
                 )}
@@ -341,21 +340,21 @@ function StatsManager() {
                   : (watchedValues.STAT_TECHNOLOGIES_VALUE || constants.STAT_TECHNOLOGIES_VALUE || '15+')}
               </div>
               <div className="preview-label">
-                {language === 'vi' ? 'Công nghệ' : 'Technologies'}
+                {ta('adminTechnologies')}
               </div>
               <div className="preview-mode">
                 {watchedValues.STAT_TECHNOLOGIES_AUTO ? (
                   <>
-                    <ThunderboltOutlined style={{ fontSize: '12px', color: '#52c41a' }} />
-                    <span style={{ fontSize: '11px', color: '#999' }}>
-                      {language === 'vi' ? 'Tự động' : 'Auto'}
+                    <ThunderboltOutlined style={{ fontSize: '12px', color: token.colorSuccess }} />
+                    <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                      {ta('adminAuto')}
                     </span>
                   </>
                 ) : (
                   <>
-                    <EditOutlined style={{ fontSize: '12px', color: '#1890ff' }} />
-                    <span style={{ fontSize: '11px', color: '#999' }}>
-                      {language === 'vi' ? 'Thủ công' : 'Manual'}
+                    <EditOutlined style={{ fontSize: '12px', color: token.colorLink }} />
+                    <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                      {ta('adminManual')}
                     </span>
                   </>
                 )}
@@ -367,12 +366,12 @@ function StatsManager() {
                 {watchedValues.STAT_STATUS_VALUE || constants.STAT_STATUS_VALUE || 'Active'}
               </div>
               <div className="preview-label">
-                {language === 'vi' ? 'Trạng thái' : 'Status'}
+                {ta('adminStatus')}
               </div>
               <div className="preview-mode">
-                <EditOutlined style={{ fontSize: '12px', color: '#1890ff' }} />
-                <span style={{ fontSize: '11px', color: '#999' }}>
-                  {language === 'vi' ? 'Thủ công' : 'Manual'}
+                <EditOutlined style={{ fontSize: '12px', color: token.colorLink }} />
+                <span style={{ fontSize: '12px', color: token.colorTextTertiary }}>
+                  {ta('adminManual')}
                 </span>
               </div>
             </div>

@@ -22,6 +22,13 @@ Portfolio website và các công cụ hữu ích được xây dựng với Reac
 - **Date Handling**: Day.js
 - **Testing**: Jest, React Testing Library
 
+## SEO, share preview và deploy (Cloudflare Pages)
+
+- Đặt biến môi trường `VITE_SITE_URL` (ví dụ `https://tuanpc.example`, không có dấu `/` cuối) trong Cloudflare Pages: Settings, Environment variables, cho môi trường Production. Khi build, `scripts/vite-seo-plugin.ts` dùng biến này để tạo `sitemap.xml`, `robots.txt` (có dòng `Sitemap:` tuyệt đối), và thêm `og:image`, `og:url` vào `index.html`. Nếu không đặt, build vẫn chạy nhưng không có sitemap và không có URL tuyệt đối (không bao giờ ghi localhost).
+- `VITE_OG_IMAGE_URL` (tùy chọn) thay ảnh chia sẻ mặc định `public/og.png`.
+- Ảnh chia sẻ 1200x630 và các icon (`og.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) được tạo từ `scripts/og/template.html`. Sau khi sửa template, chạy `npm run generate:og` (cần Playwright Chromium) rồi commit các file PNG.
+- `public/_headers` đặt cache (file băm trong `/assets` là immutable) và header bảo mật, gồm Content-Security-Policy cho Firebase, đăng nhập Google và font tự host. Nếu thêm dịch vụ bên ngoài khác, cập nhật CSP ở đó.
+
 ## Cài đặt
 
 ```bash

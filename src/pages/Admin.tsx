@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Tabs, Button, message, Modal } from 'antd';
+import { Tabs, Select, Button, message, Modal } from 'antd';
 import { ReloadOutlined, LogoutOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import MetaTags from '~alias~/components/common/MetaTags';
@@ -11,9 +11,12 @@ import ProjectsManager from '~alias~/components/admin/ProjectsManager';
 import TranslationsManager from '~alias~/components/admin/TranslationsManager';
 import ConstantsManager from '~alias~/components/admin/ConstantsManager';
 import StatsManager from '~alias~/components/admin/StatsManager';
+import ExperienceManager from '~alias~/components/admin/ExperienceManager';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './Admin.styles.scss';
 
 function Admin() {
+  const ta = useAdminT();
   const { language } = useLanguageContext();
   const { resetData } = useDataContext();
   const { logout, user } = useAuth();
@@ -38,13 +41,13 @@ function Admin() {
   const handleLogout = async () => {
     try {
       await logout();
-      message.success(language === 'vi' ? 'Đăng xuất thành công!' : 'Logout successful!');
+      message.success(ta('adminLogoutSuccessful'));
       // Navigate will happen automatically when isAuthenticated becomes false
       // But we can navigate immediately for better UX
       navigate('/admin/login', { replace: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Logout error:', error);
-      const errorMessage = error?.message || (language === 'vi' ? 'Đăng xuất thất bại!' : 'Logout failed!');
+      const errorMessage = (error instanceof Error && error.message) || ta('adminLogoutFailed');
       message.error(errorMessage);
     }
   };
@@ -57,7 +60,7 @@ function Admin() {
     },
     {
       key: 'stats',
-      label: language === 'vi' ? 'Thống kê' : 'Statistics',
+      label: ta('adminStatistics'),
       children: <StatsManager />,
     },
     {
@@ -69,6 +72,11 @@ function Admin() {
       key: 'constants',
       label: t('constantsManagement'),
       children: <ConstantsManager />,
+    },
+    {
+      key: 'experience',
+      label: ta('expTab'),
+      children: <ExperienceManager />,
     },
   ];
 
@@ -84,25 +92,23 @@ function Admin() {
             <div>
               <h1 className="admin-title">{t('adminPanel')}</h1>
               <p className="admin-subtitle">
-                {language === 'vi'
-                  ? 'Quản lý và cập nhật nội dung website'
-                  : 'Manage and update website content'}
+                {ta('adminManageAndUpdateWebsiteContent')}
               </p>
               {user && (
-                <p className="admin-user-info" style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: 'var(--text-tertiary)' }}>
-                  {language === 'vi' ? 'Đăng nhập bởi' : 'Logged in as'}: {user.email}
+                <p className="admin-user-info">
+                  {ta('adminLoggedInAs')}: {user.email}
                 </p>
               )}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div className="admin-actions">
             <Button
               type="default"
               icon={<LogoutOutlined />}
               onClick={handleLogout}
               size="large"
             >
-              {language === 'vi' ? 'Đăng xuất' : 'Logout'}
+              {ta('adminLogout')}
             </Button>
             <Button
               type="default"
@@ -116,11 +122,23 @@ function Admin() {
           </div>
         </div>
         <div className="admin-content">
+          {/* On narrow screens antd's overflow "…" button ends up inside the tablist, which is
+              invalid ARIA; there the tab bar is hidden (CSS) and this labelled select switches tabs. */}
+          <Select
+            className="admin-tab-select"
+            aria-label={ta('adminSection')}
+            value={activeTab}
+            onChange={setActiveTab}
+            options={tabItems.map(({ key, label }) => ({ value: key, label }))}
+            size="large"
+          />
           <Tabs
+            className="admin-tabs"
             activeKey={activeTab}
             onChange={setActiveTab}
             items={tabItems}
             size="large"
+            aria-label={t('adminPanel')}
           />
         </div>
       </div>

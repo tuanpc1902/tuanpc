@@ -21,9 +21,11 @@ import { getTranslation, translations } from '~alias~/lib/translations';
 import type { Project } from '~alias~/lib/projects';
 import { useDebounce } from '~alias~/hooks/useDebounce';
 import { ProjectsTable } from './ProjectsTable';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './ProjectsManager.styles.scss';
 
 function ProjectsManager() {
+  const ta = useAdminT();
   const { language } = useLanguageContext();
   const {
     projects,
@@ -112,7 +114,7 @@ function ProjectsManager() {
       setIsModalOpen(false);
       form.resetFields();
     } catch (error) {
-      message.error(language === 'vi' ? 'Xác thực thất bại' : 'Validation failed');
+      message.error(ta('adminValidationFailed'));
     }
   };
 
@@ -154,7 +156,7 @@ function ProjectsManager() {
         <div className="manager-filters">
           <div className="filters-left">
             <Input
-              placeholder={language === 'vi' ? 'Tìm kiếm dự án...' : 'Search projects...'}
+              placeholder={ta('adminSearchProjects')}
               prefix={<SearchOutlined />}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -163,7 +165,8 @@ function ProjectsManager() {
               className="search-input"
             />
             <Select
-              placeholder={language === 'vi' ? 'Tất cả danh mục' : 'All categories'}
+              aria-label={ta('adminAllCategories')}
+              placeholder={ta('adminAllCategories')}
               value={categoryFilter}
               onChange={setCategoryFilter}
               allowClear
@@ -178,7 +181,8 @@ function ProjectsManager() {
               ))}
             </Select>
             <Select
-              placeholder={language === 'vi' ? 'Tất cả' : 'All'}
+              aria-label={ta('adminFeatured')}
+              placeholder={ta('adminAll')}
               value={featuredFilter}
               onChange={setFeaturedFilter}
               allowClear
@@ -187,10 +191,10 @@ function ProjectsManager() {
               style={{ minWidth: 120 }}
             >
               <Select.Option value={true}>
-                {language === 'vi' ? 'Nổi bật' : 'Featured'}
+                {ta('adminFeatured')}
               </Select.Option>
               <Select.Option value={false}>
-                {language === 'vi' ? 'Không nổi bật' : 'Not Featured'}
+                {ta('adminNotFeatured')}
               </Select.Option>
             </Select>
             {hasActiveFilters && (
@@ -200,7 +204,7 @@ function ProjectsManager() {
                 size="large"
                 className="clear-filters-btn"
               >
-                {language === 'vi' ? 'Xóa bộ lọc' : 'Clear filters'}
+                {ta('adminClearFilters')}
               </Button>
             )}
           </div>
@@ -216,9 +220,7 @@ function ProjectsManager() {
         </div>
         {hasActiveFilters && (
           <div className="filter-results-info">
-            {language === 'vi'
-              ? `Hiển thị ${filteredProjects.length} / ${projects.length} dự án`
-              : `Showing ${filteredProjects.length} / ${projects.length} projects`}
+            {ta('adminShowingCount', { shown: filteredProjects.length, total: projects.length })}
           </div>
         )}
       </Card>
@@ -238,12 +240,8 @@ function ProjectsManager() {
           <Empty
             description={
               hasActiveFilters
-                ? language === 'vi'
-                  ? 'Không tìm thấy dự án nào phù hợp với bộ lọc'
-                  : 'No projects found matching the filters'
-                : language === 'vi'
-                ? 'Chưa có dự án nào. Hãy thêm dự án đầu tiên!'
-                : 'No projects yet. Add your first project!'
+                ? ta('adminNoProjectsFoundMatchingThe')
+                : ta('adminNoProjectsYetAddYour')
             }
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           >

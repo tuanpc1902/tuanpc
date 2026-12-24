@@ -1,8 +1,9 @@
 import { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Button, Result, Spin, Typography } from 'antd';
 import { useAuth } from '~alias~/contexts/AuthContext';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import { isFirebaseConfigured } from '~alias~/lib/firebase';
 
 interface ProtectedRouteProps {
@@ -13,10 +14,22 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isAdmin, loading, user, logout } = useAuth();
   const { language } = useLanguageContext();
   const location = useLocation();
+  const ta = useAdminT();
 
-  // If Firebase is not configured, allow access (fallback mode)
+  // Fail closed: without Firebase there is no way to tell who is an admin
   if (!isFirebaseConfigured()) {
-    return <>{children}</>;
+    return (
+      <Result
+        status="warning"
+        title={ta('adminNotConfiguredTitle')}
+        subTitle={ta('adminNotConfiguredText')}
+        extra={
+          <Link to="/">
+            <Button type="primary">{ta('adminBackHome')}</Button>
+          </Link>
+        }
+      />
+    );
   }
 
   // Show loading spinner while checking auth state

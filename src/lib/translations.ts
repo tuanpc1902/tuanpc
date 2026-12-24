@@ -110,7 +110,7 @@ export const translations = {
     hidden: 'Ẩn',
     // Translations Manager
     key: 'Key',
-    value: 'Value',
+    value: 'Giá trị',
     saved: 'Đã lưu',
     // Constants Manager
     constantName: 'Tên hằng số',

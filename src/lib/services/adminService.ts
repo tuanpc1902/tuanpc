@@ -1,5 +1,5 @@
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '~alias~/lib/firebase';
+import { db, getCurrentUser } from '~alias~/lib/firebase';
 
 // A user is an admin when /admins/{uid} exists. firestore.rules enforces the same
 // check on the server; this one only decides what the UI shows and attempts.
@@ -24,6 +24,6 @@ export const isAdminUser = (uid: string): Promise<boolean> => {
 };
 
 export const isCurrentUserAdmin = async (): Promise<boolean> => {
-  const user = auth.currentUser;
+  const user = getCurrentUser();
   return !!user && isAdminUser(user.uid);
 };

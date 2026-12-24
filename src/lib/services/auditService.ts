@@ -1,5 +1,18 @@
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db, auth, isFirebaseConfigured } from '~alias~/lib/firebase';
+import { db, getCurrentUser, isFirebaseConfigured } from '~alias~/lib/firebase';
+
+// Firestore rejects undefined field values; drop them (also inside plain nested objects and arrays)
+const stripUndefined = <T>(value: T): T => {
+  if (Array.isArray(value)) return value.map(stripUndefined) as unknown as T;
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => [k, stripUndefined(v)])
+    ) as T;
+  }
+  return value;
+};
 
 // Audit log collection name
 const AUDIT_COLLECTION = 'audit_logs';
@@ -29,14 +42,13 @@ interface AuditLog {
   resourceId?: string;
   userId?: string;
   userEmail?: string;
-  timestamp: any;
-  ipAddress?: string;
+  timestamp: unknown;
   userAgent?: string;
   changes?: {
-    before?: any;
-    after?: any;
+    before?: unknown;
+    after?: unknown;
   };
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -47,8 +59,8 @@ export const logAudit = async (
   resourceType: ResourceType,
   options: {
     resourceId?: string;
-    changes?: { before?: any; after?: any };
-    metadata?: Record<string, any>;
+    changes?: { before?: unknown; after?: unknown };
+    metadata?: Record<string, unknown>;
   } = {}
 ): Promise<void> => {
   if (!isFirebaseConfigured()) {
@@ -63,11 +75,8 @@ export const logAudit = async (
   }
 
   try {
-    const user = auth.currentUser;
+    const user = getCurrentUser();
     const userAgent = typeof window !== 'undefined' ? navigator.userAgent : undefined;
-
-    // Get IP address (client-side, not 100% accurate)
-    const ipAddress = await getClientIP();
 
     const auditLog: AuditLog = {
       action,
@@ -76,7 +85,6 @@ export const logAudit = async (
       userId: user?.uid,
       userEmail: user?.email || undefined,
       timestamp: serverTimestamp(),
-      ipAddress,
       userAgent,
       changes: options.changes,
       metadata: options.metadata,
@@ -84,13 +92,13 @@ export const logAudit = async (
 
     // Only log if user is authenticated (optional - you can remove this check)
     if (user) {
-      await addDoc(collection(db, AUDIT_COLLECTION), auditLog);
+      await addDoc(collection(db, AUDIT_COLLECTION), stripUndefined(auditLog));
     } else {
       // Still log but mark as anonymous
-      await addDoc(collection(db, AUDIT_COLLECTION), {
-        ...auditLog,
-        userId: 'anonymous',
-      });
+      await addDoc(
+        collection(db, AUDIT_COLLECTION),
+        stripUndefined({ ...auditLog, userId: 'anonymous' })
+      );
     }
   } catch (error) {
     console.error('Error logging audit event:', error);
@@ -99,40 +107,22 @@ export const logAudit = async (
 };
 
 /**
- * Get client IP address (client-side approximation)
- * Note: This is not 100% accurate and only works in some scenarios
- */
-const getClientIP = async (): Promise<string | undefined> => {
-  try {
-    // Try to get IP from a public API (only for audit purposes)
-    // You can use services like ipify.org, ipapi.co, etc.
-    // For production, consider using server-side IP detection
-    const response = await fetch('https://api.ipify.org?format=json');
-    const data = await response.json();
-    return data.ip;
-  } catch (error) {
-    // Fallback: return undefined if IP detection fails
-    return undefined;
-  }
-};
-
-/**
  * Log project operations
  */
 export const auditProjects = {
-  create: (projectId: string, project: any) =>
+  create: (projectId: string, project: unknown) =>
     logAudit(AuditAction.CREATE, ResourceType.PROJECT, {
       resourceId: projectId,
       changes: { after: project },
     }),
 
-  update: (projectId: string, before: any, after: any) =>
+  update: (projectId: string, before: unknown, after: unknown) =>
     logAudit(AuditAction.UPDATE, ResourceType.PROJECT, {
       resourceId: projectId,
       changes: { before, after },
     }),
 
-  delete: (projectId: string, project: any) =>
+  delete: (projectId: string, project: unknown) =>
     logAudit(AuditAction.DELETE, ResourceType.PROJECT, {
       resourceId: projectId,
       changes: { before: project },
@@ -143,7 +133,7 @@ export const auditProjects = {
  * Log translation operations
  */
 export const auditTranslations = {
-  update: (lang: string, key: string, before: any, after: any) =>
+  update: (lang: string, key: string, before: unknown, after: unknown) =>
     logAudit(AuditAction.UPDATE, ResourceType.TRANSLATION, {
       resourceId: `${lang}.${key}`,
       changes: { before, after },
@@ -155,7 +145,7 @@ export const auditTranslations = {
  * Log constant operations
  */
 export const auditConstants = {
-  update: (key: string, before: any, after: any) =>
+  update: (key: string, before: unknown, after: unknown) =>
     logAudit(AuditAction.UPDATE, ResourceType.CONSTANT, {
       resourceId: key,
       changes: { before, after },

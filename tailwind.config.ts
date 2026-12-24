@@ -1,4 +1,3 @@
-import { theme } from 'antd';
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
@@ -53,7 +52,7 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
-      gradientColorStops: (theme) => ({
+      gradientColorStops: () => ({
         'custom-gradient-start': '#3498db',
         'custom-gradient-end': '#2ecc71',
       }),

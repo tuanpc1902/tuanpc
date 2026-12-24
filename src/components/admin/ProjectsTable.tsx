@@ -33,6 +33,7 @@ import {
   EyeInvisibleOutlined,
 } from '@ant-design/icons';
 import type { Project } from '~alias~/lib/projects';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './ProjectsTable.styles.scss';
 
 interface ProjectsTableProps {
@@ -88,6 +89,7 @@ function SortableRow({ project, children, onTogglePin, onToggleHide, t }: Sortab
           {...listeners}
           className="drag-handle"
           title={t('dragToReorder')}
+          aria-label={`${t('dragToReorder')}: ${project.name}`}
         >
           <HolderOutlined />
         </div>
@@ -103,6 +105,8 @@ function SortableRow({ project, children, onTogglePin, onToggleHide, t }: Sortab
             }}
             className={project.pinned ? 'pinned' : ''}
             size="small"
+            aria-label={`${project.pinned ? t('unpin') : t('pin')}: ${project.name}`}
+            aria-pressed={!!project.pinned}
           />
         </Tooltip>
       </td>
@@ -118,6 +122,7 @@ function SortableRow({ project, children, onTogglePin, onToggleHide, t }: Sortab
             }}
             className={project.hidden ? 'hidden' : ''}
             size="small"
+            aria-label={`${project.hidden ? t('show') : t('hide')}: ${project.name}`}
           />
         </Tooltip>
       </td>
@@ -134,8 +139,8 @@ export function ProjectsTable({
   onTogglePin,
   onToggleHide,
   t,
-  language,
 }: ProjectsTableProps) {
+  const ta = useAdminT();
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -270,10 +275,14 @@ export function ProjectsTable({
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
-                  <th className="drag-handle-header" style={{ width: 50 }}></th>
-                  <th className="pin-header" style={{ width: 50 }}></th>
+                  <th className="drag-handle-header" style={{ width: 50 }}>
+                    <span className="sr-only">{t('dragToReorder')}</span>
+                  </th>
+                  <th className="pin-header" style={{ width: 50 }}>
+                    <span className="sr-only">{t('pin')}</span>
+                  </th>
                   <th className="hide-header" style={{ width: 50 }}>
-                    {language === 'vi' ? 'Ẩn' : 'Hide'}
+                    {ta('adminHide')}
                   </th>
                   {headerGroup.headers.map((header) => (
                     <th
@@ -296,7 +305,7 @@ export function ProjectsTable({
                 {table.getRowModel().rows.length === 0 ? (
                   <tr>
                     <td colSpan={columns.length + 3} className="empty-cell">
-                      {language === 'vi' ? 'Không có dữ liệu' : 'No data'}
+                      {ta('adminNoData')}
                     </td>
                   </tr>
                 ) : (
@@ -326,9 +335,7 @@ export function ProjectsTable({
       </DndContext>
       <div className="react-table-pagination">
         <div className="pagination-info">
-          {language === 'vi'
-            ? `Trang ${table.getState().pagination.pageIndex + 1} / ${table.getPageCount()} (Tổng ${sortedData.length} dự án)`
-            : `Page ${table.getState().pagination.pageIndex + 1} / ${table.getPageCount()} (Total ${sortedData.length} projects)`}
+          {ta('adminPageInfo', { page: table.getState().pagination.pageIndex + 1, pages: table.getPageCount(), total: sortedData.length })}
         </div>
         <div className="pagination-controls">
           <Button
@@ -336,14 +343,14 @@ export function ProjectsTable({
             disabled={!table.getCanPreviousPage()}
             size="small"
           >
-            {language === 'vi' ? 'Trước' : 'Previous'}
+            {ta('adminPrevious')}
           </Button>
           <Button
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             size="small"
           >
-            {language === 'vi' ? 'Sau' : 'Next'}
+            {ta('adminNext')}
           </Button>
         </div>
       </div>

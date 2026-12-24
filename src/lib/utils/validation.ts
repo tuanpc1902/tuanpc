@@ -1,4 +1,5 @@
 import type { Project } from '~alias~/lib/projects';
+import { JOB_LIMITS, type Job } from '~alias~/lib/profile';
 import { isQuotaExceededError, logError, ErrorLevel } from './errorHandler';
 
 /**
@@ -239,6 +240,52 @@ export const validateConstant = (key: string, value: string): { valid: boolean; 
     valid: errors.length === 0,
     errors,
   };
+};
+
+/**
+ * Validate the work experience list (mirrors the profile rules in firestore.rules).
+ * Messages are keyed by path, such as "jobs.0.company", so the editor can show them next to the field.
+ */
+export const validateJobs = (jobs: Job[]): { valid: boolean; errors: Record<string, string> } => {
+  const errors: Record<string, string> = {};
+  const L = JOB_LIMITS;
+
+  if (!Array.isArray(jobs)) return { valid: false, errors: { jobs: 'Jobs must be a list' } };
+  if (jobs.length > L.maxJobs) errors.jobs = `At most ${L.maxJobs} jobs`;
+
+  const ids = new Set<string>();
+  jobs.slice(0, L.maxJobs).forEach((job, i) => {
+    const at = (field: string) => `jobs.${i}.${field}`;
+    const text = (path: string, value: unknown, max: number, required: boolean) => {
+      if (typeof value !== 'string') errors[path] = 'Must be text';
+      else if (required && value.trim().length === 0) errors[path] = 'required';
+      else if (value.length > max) errors[path] = `max:${max}`;
+    };
+
+    if (typeof job.id !== 'string' || job.id.length === 0 || job.id.length > L.id || ids.has(job.id)) {
+      errors[at('id')] = 'Invalid or duplicate id';
+    } else {
+      ids.add(job.id);
+    }
+    if (!Number.isInteger(job.order) || job.order < 0) errors[at('order')] = 'Invalid order';
+
+    text(at('company'), job.company, L.company, true);
+    text(at('period.vi'), job.period?.vi, L.period, true);
+    text(at('period.en'), job.period?.en, L.period, false);
+    text(at('role.vi'), job.role?.vi, L.role, true);
+    text(at('role.en'), job.role?.en, L.role, false);
+
+    if (!Array.isArray(job.highlights) || job.highlights.length > L.maxHighlights) {
+      errors[at('highlights')] = `At most ${L.maxHighlights} highlights`;
+    } else {
+      job.highlights.forEach((h, j) => {
+        text(at(`highlights.${j}.vi`), h?.vi, L.highlight, true);
+        text(at(`highlights.${j}.en`), h?.en, L.highlight, false);
+      });
+    }
+  });
+
+  return { valid: Object.keys(errors).length === 0, errors };
 };
 
 /**
