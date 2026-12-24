@@ -25,7 +25,7 @@ export default function ContentSection() {
   const savedText = saved as unknown as Record<Language, Record<string, string>>;
 
   const [query, setQuery] = useState('');
-  const [group, setGroup] = useState('all');
+  const [group, setGroup] = useState(GROUPS[0].id);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
@@ -61,10 +61,10 @@ export default function ContentSection() {
   }, [dirty]);
 
   const visible = useMemo(() => {
+    // While searching, every section is searched, whichever chip is chosen
     const needle = fold(query.trim());
     return rows.filter((row) => {
-      if (group !== 'all' && row.group !== group) return false;
-      if (!needle) return true;
+      if (!needle) return group === 'all' || row.group === group;
       const haystack = [row.key, row.label.vi, row.label.en, savedText.vi?.[row.key], savedText.en?.[row.key]];
       return haystack.some((text) => text && fold(text).includes(needle));
     });
