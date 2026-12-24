@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { connectAuthEmulator, getAuth } from 'firebase/auth';
 
 // Firebase configuration
 // These should be set as environment variables
@@ -13,14 +13,23 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// Initialize Firebase. getAuth throws on an empty API key, which would break pages that never use
+// Firebase when it is not configured, so give it a placeholder. isFirebaseConfigured() still looks
+// at the real value.
+const app = initializeApp({ ...firebaseConfig, apiKey: firebaseConfig.apiKey || 'not-configured' });
 
 // Initialize Firestore
 export const db = getFirestore(app);
 
 // Initialize Firebase Authentication
 export const auth = getAuth(app);
+
+// Used only by the end-to-end tests: build with VITE_FIREBASE_EMULATOR=true to talk to the local
+// Firebase emulators (Auth 9099, Firestore 8080) instead of production.
+if (import.meta.env.VITE_FIREBASE_EMULATOR === 'true') {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
 
 // Check if Firebase is properly configured
 export const isFirebaseConfigured = () => {
