@@ -223,6 +223,21 @@
       content: none;
     }
 
+    .home-repos a {
+      min-height: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    .home-work-toggle {
+      display: none !important;
+    }
+
+    .home-work-folded .home-work-repos {
+      display: grid !important;
+    }
+
     .home-repos {
       display: flex !important;
       flex-wrap: wrap;

@@ -170,6 +170,8 @@ export const translations = {
     homeWorkRepoSlack: 'Web app đặt lịch tự trả lời trong thread Slack, lọc theo người gửi hoặc từ khóa, tính giờ Việt Nam.',
     homeContact2Lead: 'Tôi đang tìm vị trí Java Web Developer. Cách liên hệ chính là email.',
     seoPrint: 'In / lưu PDF',
+    homeWorkReposShow: 'Xem cả {n} repository',
+    homeWorkReposHide: 'Thu gọn danh sách',
   },
   en: {
     homeJavaHeadline: 'I build web applications in Java, from server to interface',
@@ -340,6 +342,8 @@ export const translations = {
     homeWorkRepoSlack: 'A web app that schedules automatic replies in Slack threads, filtered by sender or keyword, on Vietnam time.',
     homeContact2Lead: 'I am looking for a Java Web Developer role. Email is the main way to reach me.',
     seoPrint: 'Print / save as PDF',
+    homeWorkReposShow: 'Show all {n} repositories',
+    homeWorkReposHide: 'Hide the list',
   },
 } as const;
 

@@ -96,6 +96,13 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+
+  @media (pointer: coarse) {
+    a {
+      display: inline-block;
+      padding-block: 10px;
+    }
+  }
 }
 
 .home-ghost {
