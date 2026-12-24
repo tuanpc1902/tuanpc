@@ -1,0 +1,299 @@
+// The admin frame: a fixed sidebar on wide screens, a top bar and a drawer on narrow ones.
+// Fonts are in px because the page root is 62.5%.
+.admin-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 1100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #15122e;
+  font-weight: 600;
+
+  &:focus {
+    top: 12px;
+  }
+}
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 24px 16px 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--card-border);
+  background: var(--card-bg);
+}
+
+.admin-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-inline: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.admin-brand-name {
+  font-family: 'Unbounded Variable', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.admin-brand-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-nav-label,
+.admin-nav-legacy summary {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.admin-nav-legacy {
+  summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-radius: 8px;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg) translate(-2px, -2px);
+      transition: transform 0.15s;
+    }
+
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  &[open] summary {
+    margin-bottom: 2px;
+
+    &::after {
+      transform: rotate(-135deg) translate(-2px, -2px);
+    }
+  }
+}
+
+.admin-nav-note {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.admin-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: rgba(128, 128, 160, 0.16);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: rgba(91, 72, 201, 0.24);
+    color: var(--text-primary);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--primary);
+    }
+  }
+}
+
+html.light .admin-nav-link.active {
+  background: rgba(91, 72, 201, 0.12);
+  color: #3b2d94;
+}
+
+.admin-nav-icon {
+  display: inline-flex;
+  font-size: 17px;
+}
+
+.admin-side-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-border);
+}
+
+.admin-side-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: rgba(128, 128, 160, 0.16);
+  }
+}
+
+.admin-side-tools {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.admin-side-user {
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+
+  span {
+    display: block;
+  }
+}
+
+.admin-body {
+  min-width: 0;
+}
+
+.admin-topbar {
+  display: none;
+}
+
+.admin-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 40px 80px;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.admin-page-head {
+  margin-bottom: 28px;
+}
+
+.admin-title {
+  margin: 0;
+  font-family: 'Unbounded Variable', system-ui, sans-serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.admin-subtitle {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.admin-loading {
+  display: flex;
+  justify-content: center;
+  padding: 64px 0;
+}
+
+@media (max-width: 959px) {
+  .admin-shell {
+    display: block;
+  }
+
+  .admin-sidebar {
+    display: none;
+  }
+
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+
+  .admin-main {
+    padding: 24px 16px 64px;
+  }
+
+  .admin-nav-link.active::before {
+    left: -24px;
+  }
+}
+
+.admin-drawer .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
