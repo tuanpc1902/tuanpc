@@ -87,7 +87,7 @@ function TranslationsManager() {
     {
       title: t('value'),
       key: 'value',
-      render: (_: any, record: { translationKey: string; value: string; originalValue: string }) => (
+      render: (_: unknown, record: { translationKey: string; value: string; originalValue: string }) => (
         <Space.Compact style={{ width: '100%' }}>
           <Input
             value={record.value}

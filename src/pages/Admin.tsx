@@ -45,9 +45,9 @@ function Admin() {
       // Navigate will happen automatically when isAuthenticated becomes false
       // But we can navigate immediately for better UX
       navigate('/admin/login', { replace: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Logout error:', error);
-      const errorMessage = error?.message || (ta('adminLogoutFailed'));
+      const errorMessage = (error instanceof Error && error.message) || ta('adminLogoutFailed');
       message.error(errorMessage);
     }
   };

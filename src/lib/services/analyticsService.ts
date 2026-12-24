@@ -11,8 +11,8 @@ export enum AnalyticsEventType {
 
 interface AnalyticsEvent {
   type: AnalyticsEventType;
-  timestamp: any;
-  metadata?: Record<string, any>;
+  timestamp: unknown;
+  metadata?: Record<string, unknown>;
   userAgent?: string;
   path?: string;
 }
@@ -21,7 +21,7 @@ const ANALYTICS_COLLECTION = 'analytics_events';
 
 export const logAnalyticsEvent = async (
   type: AnalyticsEventType,
-  metadata: Record<string, any> = {}
+  metadata: Record<string, unknown> = {}
 ): Promise<void> => {
   const event: AnalyticsEvent = {
     type,

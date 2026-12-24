@@ -128,7 +128,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           }
         });
 
-        unsubscribeTranslations = translationsService.subscribe((updatedTranslations: any) => {
+        unsubscribeTranslations = translationsService.subscribe((updatedTranslations) => {
           if (updatedTranslations) {
             isSyncingTranslations.current = true;
             const mergedTranslations = {
@@ -144,7 +144,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
           setJobs(updatedJobs.length ? sortJobs(updatedJobs) : JOBS)
         );
 
-        unsubscribeConstants = constantsService.subscribe((updatedConstants: any) => {
+        unsubscribeConstants = constantsService.subscribe((updatedConstants) => {
           if (updatedConstants) {
             isSyncingConstants.current = true;
             const mergedConstants = withoutRetiredCv({ ...ENV_VARS, ...updatedConstants });

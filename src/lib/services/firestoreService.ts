@@ -160,7 +160,7 @@ export const projectsService = {
       // Set/update projects
       for (const project of validatedProjects) {
         const projectRef = doc(db, COLLECTIONS.PROJECTS, project.id);
-        const oldProject = oldProjects?.find((p: any) => p.id === project.id);
+        const oldProject = oldProjects?.find((p: Project) => p.id === project.id);
         
         batch.push(setDoc(projectRef, { ...project }, { merge: true }));
 
@@ -174,7 +174,7 @@ export const projectsService = {
 
       // Audit deleted projects
       const deletedProjects = oldProjects?.filter(
-        (old: any) => !validatedProjects.find((p: any) => p.id === old.id)
+        (old: Project) => !validatedProjects.find((p: Project) => p.id === old.id)
       ) || [];
       for (const deleted of deletedProjects) {
         auditProjects.delete(deleted.id, deleted);
@@ -188,16 +188,16 @@ export const projectsService = {
   },
 
   // Add a project
-  async add(project: any): Promise<void> {
+  async add(project: Project): Promise<void> {
     const projects = (await this.getAll()) || [];
     projects.push(project);
     await this.setAll(projects);
   },
 
   // Update a project
-  async update(id: string, updates: Partial<any>): Promise<void> {
+  async update(id: string, updates: Partial<Project>): Promise<void> {
     const projects = (await this.getAll()) || [];
-    const index = projects.findIndex((p: any) => p.id === id);
+    const index = projects.findIndex((p: Project) => p.id === id);
     if (index !== -1) {
       projects[index] = { ...projects[index], ...updates };
       await this.setAll(projects);

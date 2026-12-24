@@ -72,7 +72,7 @@ function ConstantsManager() {
     {
       title: t('value'),
       key: 'value',
-      render: (_: any, record: { constantKey: string; value: string; originalValue: string }) => (
+      render: (_: unknown, record: { constantKey: string; value: string; originalValue: string }) => (
         <Space.Compact style={{ width: '100%' }}>
           <Input
             value={record.value}
