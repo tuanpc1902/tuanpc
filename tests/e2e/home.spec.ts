@@ -166,6 +166,17 @@ test.describe('routing', () => {
   });
 });
 
+test.describe('admin without Firebase', () => {
+  test('/admin fails closed and links back to the homepage', async ({ page }) => {
+    await page.goto('/admin');
+    await expect(page.getByText('Admin chưa được cấu hình')).toBeVisible();
+    await expect(page.locator('.admin-title')).toHaveCount(0);
+    await page.getByRole('link', { name: /trang chủ|home/i }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+});
+
 test.describe('accessibility (axe wcag2a/2aa/21a/21aa/22aa)', () => {
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   const sizes = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
