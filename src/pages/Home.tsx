@@ -13,6 +13,7 @@ import HowIWork from './home/HowIWork';
 import Skills from './home/Skills';
 import './Home.styles.scss';
 import './home/Hero.styles.scss';
+import './home/print.scss';
 
 // react-pdf and antd load only when someone opens the CV
 const CVModal = lazy(() => import('~alias~/components/common/CVModal'));
@@ -146,6 +147,7 @@ function Home() {
           </p>
           <nav className="home-footer-links" aria-label={t('homeFooterNavLabel')}>
             <a href={`https://github.com/${GITHUB_USER}/tuanpc`} target="_blank" rel="noreferrer">{t('homeFooterSource')}</a>
+            <button type="button" className="home-print" onClick={() => window.print()}>{t('seoPrint')}</button>
             <a href="#main">{t('homeFooterBackToTop')}</a>
           </nav>
         </div>
