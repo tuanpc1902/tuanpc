@@ -1,4 +1,9 @@
 // Experience section. Fonts are in px: the page root is 62.5%.
+// The shared buttons are 40px tall; every button on this screen is raised to the 44px touch target.
+.exp-page .admin-btn {
+  min-height: 44px;
+}
+
 .exp-years {
   margin: 0;
   font-size: 30px;
@@ -15,7 +20,7 @@
 }
 
 .exp-hint-tight {
-  margin: -6px 0 16px;
+  margin: 8px 0 16px;
 }
 
 .exp-error {
@@ -376,8 +381,13 @@ textarea.exp-input {
     padding-right: 8px;
   }
 
+  .exp-toggle {
+    flex: 1 1 100%;
+  }
+
   .exp-tools {
-    padding: 0 0 0 12px;
+    margin-left: auto;
+    padding: 0 0 4px 12px;
   }
 
   .exp-preview.home {

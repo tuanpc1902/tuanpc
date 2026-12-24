@@ -419,7 +419,7 @@ export default function ExperienceSection() {
   const full = draft.length >= JOB_LIMITS.maxJobs;
 
   return (
-    <>
+    <div className="exp-page">
       <Panel title={tx('yearsTitle')}>
         <p className="exp-years">
           <strong>{experienceText(language, new Date(), tidied) || tx('yearsNone')}</strong>
@@ -507,6 +507,6 @@ export default function ExperienceSection() {
         onDiscard={discard}
         labels={{ unsaved: tx('unsaved'), save: tx('save'), saving: tx('saving'), discard: tx('discard') }}
       />
-    </>
+    </div>
   );
 }
