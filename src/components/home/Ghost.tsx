@@ -2,8 +2,15 @@ import { useEffect, useRef } from 'react';
 
 const MAX_SHIFT = 9; // In viewBox units: keeps the pupil inside the eye
 const FULL_SHIFT_DISTANCE = 200; // Pointer distance in px at which the pupil stops moving
+const IDLE_AFTER_MS = 3500; // Without a pointer this long, the ghost starts looking around by itself
+const GLANCE_EVERY_MS = [1400, 3200] as const; // Pause between two idle glances
+const STARTLE_MS = 650; // How long the pupils stay wide after a tap
 
-/** The tuanpc ghost. Its eyes follow the mouse unless the visitor asked for less motion. */
+/**
+ * The tuanpc ghost. Its eyes follow the mouse. With nobody pointing at it (or on a touch screen,
+ * where there is no hover) it looks around by itself, and a tap makes it look at the tap and widen
+ * its eyes. Nothing moves when the visitor asked for less motion.
+ */
 function Ghost() {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -13,27 +20,67 @@ function Ghost() {
 
     const pupils = Array.from(svg.querySelectorAll<SVGCircleElement>('.ghost-pupil'));
     let frame = 0;
+    let idleTimer = 0;
+    let glanceTimer = 0;
+    let startleTimer = 0;
 
-    const look = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
+    const aimAt = (x: number, y: number, scale = 1) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const box = svg.getBoundingClientRect();
         const unit = box.width / 270;
         pupils.forEach((pupil) => {
-          const dx = event.clientX - (box.left + Number(pupil.getAttribute('cx')) * unit);
-          const dy = event.clientY - (box.top + Number(pupil.getAttribute('cy')) * unit);
+          const dx = x - (box.left + Number(pupil.getAttribute('cx')) * unit);
+          const dy = y - (box.top + Number(pupil.getAttribute('cy')) * unit);
           const distance = Math.hypot(dx, dy) || 1;
           const shift = MAX_SHIFT * Math.min(1, distance / FULL_SHIFT_DISTANCE);
-          pupil.style.transform = `translate(${(dx / distance) * shift}px, ${(dy / distance) * shift}px)`;
+          pupil.style.transform = `translate(${(dx / distance) * shift}px, ${(dy / distance) * shift}px)${
+            scale === 1 ? '' : ` scale(${scale})`
+          }`;
         });
       });
     };
 
-    window.addEventListener('pointermove', look, { passive: true });
+    // A random glance within the eye, never leaving it
+    const glance = () => {
+      const angle = Math.random() * Math.PI * 2;
+      const shift = MAX_SHIFT * (0.35 + Math.random() * 0.65);
+      cancelAnimationFrame(frame);
+      pupils.forEach((pupil) => {
+        pupil.style.transform = `translate(${Math.cos(angle) * shift}px, ${Math.sin(angle) * shift}px)`;
+      });
+      glanceTimer = window.setTimeout(glance, GLANCE_EVERY_MS[0] + Math.random() * (GLANCE_EVERY_MS[1] - GLANCE_EVERY_MS[0]));
+    };
+
+    const stayAttentive = () => {
+      window.clearTimeout(idleTimer);
+      window.clearTimeout(glanceTimer);
+      idleTimer = window.setTimeout(glance, IDLE_AFTER_MS);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      stayAttentive();
+      aimAt(event.clientX, event.clientY);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      stayAttentive();
+      aimAt(event.clientX, event.clientY, 1.25);
+      window.clearTimeout(startleTimer);
+      startleTimer = window.setTimeout(() => aimAt(event.clientX, event.clientY), STARTLE_MS);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    stayAttentive();
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', look);
+      window.clearTimeout(idleTimer);
+      window.clearTimeout(glanceTimer);
+      window.clearTimeout(startleTimer);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
     };
   }, []);
 

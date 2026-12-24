@@ -8,6 +8,7 @@ import { useDataContext } from '~alias~/contexts/DataContext';
 import { ENV_VARS, absoluteUrlOr } from '~alias~/lib/constants';
 import { GITHUB_USER, SKILL_GROUPS, WORK_PRACTICES, experienceText } from '~alias~/lib/profile';
 import './Home.styles.scss';
+import './home/Hero.styles.scss';
 import './home/print.scss';
 
 // react-pdf and antd load only when someone opens the CV
@@ -104,6 +105,28 @@ function Home() {
                 <a className="home-button" href="#skills">{t('homeSeeSkills')}</a>
               )}
             </div>
+            <div className="home-facts" role="group" aria-label={t('homeHeroFactsLabel')}>
+              <dl>
+                <div>
+                  <dt>{t('homeHeroFactRole')}</dt>
+                  <dd>{t('homeHeroFactRoleValue')}</dd>
+                </div>
+                <div>
+                  <dt>{t('homeHeroFactExperience')}</dt>
+                  <dd>{experienceText(language)}</dd>
+                </div>
+                <div>
+                  <dt>{t('homeHeroFactStack')}</dt>
+                  <dd>{t('homeHeroFactStackValue')}</dd>
+                </div>
+                {email && (
+                  <div>
+                    <dt>{t('homeHeroFactContact')}</dt>
+                    <dd><a href={`mailto:${email}`}>{email}</a></dd>
+                  </div>
+                )}
+              </dl>
+            </div>
           </div>
           <div className="home-ghost"><Ghost /></div>
         </section>
@@ -192,7 +215,13 @@ function Home() {
 
       <footer className="home-footer">
         <div className="home-width">
-          <span>© {new Date().getFullYear()} tuanpc</span>
+          <p>
+            © {new Date().getFullYear()} tuanpc. {t('homeFooterBuiltWith')}
+          </p>
+          <nav className="home-footer-links" aria-label={t('homeFooterNavLabel')}>
+            <a href={`https://github.com/${GITHUB_USER}/tuanpc`} target="_blank" rel="noreferrer">{t('homeFooterSource')}</a>
+            <a href="#main">{t('homeFooterBackToTop')}</a>
+          </nav>
         </div>
       </footer>
 
