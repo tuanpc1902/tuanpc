@@ -45,3 +45,11 @@ firebase-debug.*.log
 # Functions
 firebase/functions/lib/
 firebase/functions/node_modules/
+# tests
+/dist-e2e
+/dist-e2e-admin
+/test-results
+/playwright-report
+/firebase-debug.log
+/firestore-debug.log
+/ui-debug.log
