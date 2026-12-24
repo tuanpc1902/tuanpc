@@ -1,5 +1,5 @@
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db, auth, isFirebaseConfigured } from '~alias~/lib/firebase';
+import { db, getCurrentUser, isFirebaseConfigured } from '~alias~/lib/firebase';
 
 // Audit log collection name
 const AUDIT_COLLECTION = 'audit_logs';
@@ -63,7 +63,7 @@ export const logAudit = async (
   }
 
   try {
-    const user = auth.currentUser;
+    const user = getCurrentUser();
     const userAgent = typeof window !== 'undefined' ? navigator.userAgent : undefined;
 
     // Get IP address (client-side, not 100% accurate)

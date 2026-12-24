@@ -7,7 +7,8 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '~alias~/lib/firebase';
+import { isFirebaseConfigured } from '~alias~/lib/firebase';
+import { auth } from '~alias~/lib/firebaseAuth';
 import { isAdminUser } from '~alias~/lib/services/adminService';
 import { auditAuth } from '~alias~/lib/services/auditService';
 

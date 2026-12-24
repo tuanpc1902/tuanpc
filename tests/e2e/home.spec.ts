@@ -25,6 +25,15 @@ test.describe('homepage', () => {
     expect(errors).toEqual([]);
   });
 
+  test('does not load Firebase Auth or the Google API loader', async ({ page }) => {
+    const urls: string[] = [];
+    page.on('request', (r) => urls.push(r.url()));
+    await page.goto('/');
+    await expect(page.locator('h1')).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(urls.filter((u) => /apis\.google\.com|identitytoolkit|securetoken|AuthContext|AuthLayout/.test(u))).toEqual([]);
+  });
+
   test('skip link is the first tab stop and moves focus to main', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
