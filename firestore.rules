@@ -182,6 +182,30 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     
+    // Analytics events: what a visitor did on the homepage (opened or downloaded the CV, clicked
+    // the GitHub link). Visitors are not signed in, so anyone may add one event, but only of a known
+    // type, stamped by the server, with a small fixed shape. No IP address and no user agent are
+    // stored. Only an admin reads them; nobody edits or deletes them from the client.
+    function isValidAnalyticsMetadata(m) {
+      return m is map && m.size() <= 3 &&
+             m.keys().hasOnly(['source', 'url', 'fileName']) &&
+             (!('source' in m) || (m.source is string && m.source.size() <= 50)) &&
+             (!('url' in m) || (m.url is string && m.url.size() <= 300)) &&
+             (!('fileName' in m) || (m.fileName is string && m.fileName.size() <= 120));
+    }
+
+    match /analytics_events/{eventId} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['type', 'timestamp', 'metadata', 'path']) &&
+                       request.resource.data.keys().hasAll(['type', 'timestamp']) &&
+                       request.resource.data.type in ['cv_open', 'cv_download', 'profile_github_click'] &&
+                       request.resource.data.timestamp == request.time &&
+                       (!('metadata' in request.resource.data) || isValidAnalyticsMetadata(request.resource.data.metadata)) &&
+                       (!('path' in request.resource.data) ||
+                        (request.resource.data.path is string && request.resource.data.path.size() <= 100));
+      allow update, delete: if false;
+    }
+
     // Rate limits collection (internal use by Cloud Functions)
     match /rate_limits/{userId} {
       // Only allow Cloud Functions to read/write

@@ -13,7 +13,6 @@ interface AnalyticsEvent {
   type: AnalyticsEventType;
   timestamp: unknown;
   metadata?: Record<string, unknown>;
-  userAgent?: string;
   path?: string;
 }
 
@@ -27,7 +26,6 @@ export const logAnalyticsEvent = async (
     type,
     timestamp: serverTimestamp(),
     metadata,
-    userAgent: typeof window !== 'undefined' ? navigator.userAgent : undefined,
     path: typeof window !== 'undefined' ? window.location.pathname : undefined,
   };
 
