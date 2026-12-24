@@ -1,0 +1,186 @@
+// Print / "Save as PDF" version of the homepage: a light, resume-like document.
+// Hides the page chrome and decoration, shows link addresses, avoids awkward page breaks.
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .home {
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #1b1838 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.4;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+
+    // Chrome and decoration that mean nothing on paper
+    .home-skip,
+    .home-header,
+    .home-ghost,
+    .home-footer,
+    .home-hero .home-actions {
+      display: none !important;
+    }
+
+    .home-width {
+      width: 100% !important;
+      margin: 0 !important;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: #15122e !important;
+      letter-spacing: 0 !important;
+      break-after: avoid;
+    }
+
+    h1 {
+      font-size: 17pt !important;
+      line-height: 1.2 !important;
+    }
+
+    h2 {
+      margin: 0 0 4mm !important;
+      padding-bottom: 1.5mm;
+      border-bottom: 0.4mm solid #40368a;
+      font-size: 12pt !important;
+    }
+
+    h3,
+    .home-skills h3,
+    .home-practices h3 {
+      margin: 0 !important;
+      font-size: 10.5pt !important;
+      line-height: 1.3 !important;
+    }
+
+    p {
+      color: #1b1838 !important;
+      max-width: none !important;
+    }
+
+    .home-hero p {
+      margin: 1.5mm 0 0 !important;
+      font-size: 11pt !important;
+    }
+
+    .home-hero {
+      display: block !important;
+      min-height: 0 !important;
+      padding: 0 0 2mm !important;
+    }
+
+    .home-hero-text {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+
+    .home-section {
+      padding: 4mm 0 0 !important;
+    }
+
+    .home-skills,
+    .home-practices,
+    .home-jobs {
+      display: block !important;
+      margin-top: 0 !important;
+      padding: 0;
+    }
+
+    .home-skills p,
+    .home-practices p {
+      font-size: 10pt !important;
+      line-height: 1.4 !important;
+      margin: 0.5mm 0 0 !important;
+    }
+
+    // The hiring stack is set large on screen; on paper it is a normal bold line
+    .home-skills-main p {
+      max-width: none !important;
+      font-family: inherit !important;
+      font-size: 10.5pt !important;
+      font-weight: 700 !important;
+      line-height: 1.45 !important;
+      letter-spacing: 0 !important;
+    }
+
+    .home-skills > li,
+    .home-practices > li,
+    .home-jobs > li {
+      margin-bottom: 2.5mm;
+      break-inside: avoid;
+    }
+
+    .home-jobs > li {
+      display: block !important;
+    }
+
+    // The contact block is the one place the buttons matter: show them as plain lines
+    .home-contact {
+      margin: 6mm 0 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      color: #1b1838 !important;
+      break-inside: avoid;
+    }
+
+    .home-contact .home-actions {
+      display: block !important;
+      margin: 0 !important;
+    }
+
+    .home-button,
+    .home-contact .home-button,
+    .home-contact .home-button-main {
+      display: inline-block;
+      margin: 0 5mm 1.5mm 0;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      color: #1b1838 !important;
+      font-weight: 600;
+    }
+
+    // Link addresses are the point of a printed page
+    a {
+      color: #2e2668 !important;
+      text-decoration: underline;
+    }
+
+    a[href^='http']::after {
+      content: ' (' attr(href) ')';
+      color: #3d3960;
+      font-size: 9pt;
+      font-weight: 400;
+      word-break: break-all;
+    }
+
+    a[href^='mailto:']:not(.home-button)::after {
+      content: ' (' attr(href) ')';
+    }
+
+    a[href^='#']::after {
+      content: none;
+    }
+
+    .home-repos {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 0.5mm 4mm !important;
+      margin: 0.5mm 0 0 !important;
+      font-size: 9.5pt;
+    }
+
+
+  }
+}
