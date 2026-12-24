@@ -76,6 +76,32 @@ service cloud.firestore {
              value.size() <= 1000;
     }
     
+    // Work experience. One document per job (experience/job-0 ... job-7), because rules cannot
+    // loop and a single document holding every job exceeds the 1000-expression limit per request.
+    // The slot ids cap the list at 8 jobs. Keep the limits in step with JOB_LIMITS in src/lib/profile.ts.
+    function isLocalizedText(v, max, viRequired) {
+      return v is map && v.size() == 2 &&
+             v.vi is string && v.en is string &&
+             v.vi.size() >= (viRequired ? 1 : 0) && v.vi.size() <= max &&
+             v.en.size() <= max;
+    }
+
+    function isValidJob(job) {
+      return job.keys().hasOnly(['id', 'order', 'company', 'period', 'role', 'highlights']) &&
+             job.id is string && job.id.size() >= 1 && job.id.size() <= 64 &&
+             job.order is int && job.order >= 0 && job.order < 8 &&
+             job.company is string && job.company.size() >= 1 && job.company.size() <= 120 &&
+             isLocalizedText(job.period, 80, true) &&
+             isLocalizedText(job.role, 120, true) &&
+             job.highlights is list && job.highlights.size() <= 6 &&
+             (job.highlights.size() < 1 || isLocalizedText(job.highlights[0], 400, true)) &&
+             (job.highlights.size() < 2 || isLocalizedText(job.highlights[1], 400, true)) &&
+             (job.highlights.size() < 3 || isLocalizedText(job.highlights[2], 400, true)) &&
+             (job.highlights.size() < 4 || isLocalizedText(job.highlights[3], 400, true)) &&
+             (job.highlights.size() < 5 || isLocalizedText(job.highlights[4], 400, true)) &&
+             (job.highlights.size() < 6 || isLocalizedText(job.highlights[5], 400, true));
+    }
+
     // Admins collection (document id = user UID)
     match /admins/{userId} {
       // Users may only check their own admin status
@@ -102,6 +128,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     
+    // Experience collection: work history shown on the homepage
+    match /experience/{slot} {
+      allow read: if true;
+
+      // Only the admin can write, only to the 8 job slots, and only a well-formed, size-bounded job
+      allow create, update: if isAdmin() &&
+                               slot.matches('job-[0-7]') &&
+                               isValidJob(request.resource.data);
+
+      allow delete: if isAdmin() && slot.matches('job-[0-7]');
+    }
+
     // Translations collection
     match /translations/{docId} {
       // Allow public read

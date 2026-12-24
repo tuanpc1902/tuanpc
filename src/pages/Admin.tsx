@@ -11,6 +11,7 @@ import ProjectsManager from '~alias~/components/admin/ProjectsManager';
 import TranslationsManager from '~alias~/components/admin/TranslationsManager';
 import ConstantsManager from '~alias~/components/admin/ConstantsManager';
 import StatsManager from '~alias~/components/admin/StatsManager';
+import ExperienceManager from '~alias~/components/admin/ExperienceManager';
 import { useAdminT } from '~alias~/lib/adminStrings';
 import './Admin.styles.scss';
 
@@ -61,6 +62,11 @@ function Admin() {
       key: 'stats',
       label: ta('adminStatistics'),
       children: <StatsManager />,
+    },
+    {
+      key: 'experience',
+      label: ta('expTab'),
+      children: <ExperienceManager />,
     },
     {
       key: 'translations',
