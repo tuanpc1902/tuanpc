@@ -111,8 +111,8 @@
   display: grid;
   grid-template-columns: 680px 1fr;
   align-items: center;
-  min-height: min(720px, 100vh - 72px);
-  padding-block: 40px 60px;
+  min-height: min(640px, 100vh - 96px);
+  padding-block: 40px;
 
   h1 {
     font-size: 54px;
@@ -213,8 +213,26 @@
 .home-skills-main {
   grid-column: 1 / -1;
 
+  // The list starts with "Java", so the group name would only repeat it
+  h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // The stack the visitor is hiring for, set as large as a heading
   p {
+    max-width: 30ch;
     color: #fff;
+    text-wrap: balance;
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -255,6 +273,28 @@
     &:hover {
       text-decoration-color: currentColor;
     }
+  }
+}
+
+// Wide screens: the section name stays in a left column while its content scrolls past
+@media (min-width: 1000px) {
+  .home-section {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 64px;
+    align-items: start;
+    padding-top: 96px;
+
+    > h2 {
+      position: sticky;
+      top: 32px;
+    }
+  }
+
+  .home-skills,
+  .home-practices,
+  .home-jobs {
+    margin-top: 0;
   }
 }
 
@@ -400,6 +440,10 @@
 
   .home-section {
     padding-top: 60px;
+  }
+
+  .home-skills-main p {
+    font-size: 23px;
   }
 
   .home-skills,

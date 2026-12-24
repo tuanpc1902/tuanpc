@@ -111,6 +111,14 @@ html *::-webkit-scrollbar-track {
   p { color: var(--text-secondary); }
 }
 
+.status-page-ghost {
+  width: 168px;
+  margin-bottom: 12px;
+  padding: 26px 22px 20px;
+  border-radius: 50%;
+  background: #15122e; // The ghost is white, so it sits on the homepage ink in both themes
+}
+
 .status-page-actions {
   display: flex;
   gap: 12px;
