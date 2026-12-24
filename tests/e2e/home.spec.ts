@@ -276,8 +276,9 @@ test.describe('links to work samples', () => {
       const url = new URL(href);
       expect(url.origin, href).toBe('https://github.com');
       const [owner, repo, ...rest] = url.pathname.split('/').filter(Boolean);
-      expect(owner, href).toBe('tuanpc1902');
-      expect(REPO_ALLOWLIST, href).toContain(repo);
+      expect(owner.toLowerCase(), href).toBe('tuanpc1902');
+      // GitHub repository URLs are case-insensitive.
+      expect(REPO_ALLOWLIST.map((r) => r.toLowerCase()), href).toContain(repo.toLowerCase());
       expect(rest, href).toEqual([]);
     }
   });
