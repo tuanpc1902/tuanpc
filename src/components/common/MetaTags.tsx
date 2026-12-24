@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ENV_VARS } from '~alias~/lib/constants';
+import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 
 interface MetaTagsProps {
   title: string;
@@ -35,6 +36,7 @@ const MetaTags = memo(function MetaTags({
   twitterDescription,
   twitterImage,
 }: MetaTagsProps) {
+  const { language } = useLanguageContext();
   const origin = typeof window !== 'undefined' ? window.location.origin : ENV_VARS.SITE_URL;
   const canonical = canonicalUrl || (typeof window !== 'undefined' ? window.location.href : '');
   // Default share image: the configured one, else the committed 1200x630 /og.png
@@ -51,6 +53,8 @@ const MetaTags = memo(function MetaTags({
       {ogTitle && <meta property="og:title" content={ogTitle} />}
       {ogDescription && <meta property="og:description" content={ogDescription} />}
       {ogType && <meta property="og:type" content={ogType} />}
+      <meta property="og:locale" content={language === 'en' ? 'en_US' : 'vi_VN'} />
+      <meta property="og:locale:alternate" content={language === 'en' ? 'vi_VN' : 'en_US'} />
       {image && <meta property="og:image" content={image} />}
       {twitterCard && <meta name="twitter:card" content={twitterCard} />}
       {twitterTitle && <meta name="twitter:title" content={twitterTitle} />}

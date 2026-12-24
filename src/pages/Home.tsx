@@ -6,8 +6,14 @@ import Ghost from '~alias~/components/home/Ghost';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
 import { ENV_VARS, absoluteUrlOr } from '~alias~/lib/constants';
-import { GITHUB_USER, SKILL_GROUPS, WORK_PRACTICES, experienceText } from '~alias~/lib/profile';
+import { GITHUB_USER, experienceText } from '~alias~/lib/profile';
+import Contact from './home/Contact';
+import Experience from './home/Experience';
+import HowIWork from './home/HowIWork';
+import Skills from './home/Skills';
 import './Home.styles.scss';
+import './home/Hero.styles.scss';
+import './home/print.scss';
 
 // react-pdf and antd load only when someone opens the CV
 const CVModal = lazy(() => import('~alias~/components/common/CVModal'));
@@ -20,15 +26,6 @@ const logClick = async (type: 'CV_OPEN' | 'PROFILE_GITHUB_CLICK', metadata: Reco
     console.error('Error logging click:', error);
   }
 };
-
-/**
- * Text for the current language. English falls back to Vietnamese only when it is empty,
- * and the fallback is marked lang="vi" so screen readers and translators know.
- */
-function pickText(text: { vi: string; en: string }, language: 'vi' | 'en') {
-  if (language === 'en' && !text.en.trim()) return { text: text.vi, lang: 'vi' as const };
-  return { text: text[language], lang: undefined };
-}
 
 function Home() {
   const { language, toggleLanguage } = useLanguageContext();
@@ -103,95 +100,56 @@ function Home() {
                 <a className="home-button" href="#skills">{t('homeSeeSkills')}</a>
               )}
             </div>
+            <div className="home-facts" role="group" aria-label={t('homeHeroFactsLabel')}>
+              <dl>
+                <div>
+                  <dt>{t('homeHeroFactRole')}</dt>
+                  <dd>{t('homeHeroFactRoleValue')}</dd>
+                </div>
+                <div>
+                  <dt>{t('homeHeroFactExperience')}</dt>
+                  <dd>{experienceText(language)}</dd>
+                </div>
+                <div>
+                  <dt>{t('homeHeroFactStack')}</dt>
+                  <dd>{t('homeHeroFactStackValue')}</dd>
+                </div>
+                {email && (
+                  <div>
+                    <dt>{t('homeHeroFactContact')}</dt>
+                    <dd><a href={`mailto:${email}`}>{email}</a></dd>
+                  </div>
+                )}
+              </dl>
+            </div>
           </div>
           <div className="home-ghost"><Ghost /></div>
         </section>
 
-        <section id="skills" className="home-section home-width" aria-labelledby="skills-title">
-          <h2 id="skills-title">{t('homeSkills')}</h2>
-          <ul className="home-skills">
-            {SKILL_GROUPS.map(({ titleKey, items, main }) => (
-              <li key={titleKey} className={main ? 'home-skills-main' : undefined}>
-                <h3>{t(titleKey)}</h3>
-                <p>{items.join(', ')}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="how-i-work" className="home-section home-width" aria-labelledby="how-title">
-          <h2 id="how-title">{t('homeHowIWork')}</h2>
-          <ul className="home-practices">
-            {WORK_PRACTICES.map(({ titleKey, textKey, repos }) => (
-              <li key={titleKey}>
-                <h3>{t(titleKey)}</h3>
-                <p>{t(textKey)}</p>
-                <p className="home-repos">
-                  <span>{t('homeSourceCode')}:</span>
-                  {repos.map((repo) => (
-                    <a key={repo} href={`https://github.com/${GITHUB_USER}/${repo}`} target="_blank" rel="noreferrer">
-                      {repo}
-                    </a>
-                  ))}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {jobs.length > 0 && (
-          <section id="experience" className="home-section home-width" aria-labelledby="experience-title">
-            <h2 id="experience-title">{t('homeExperience')}</h2>
-            <ol className="home-jobs">
-              {jobs.map((job) => {
-                const period = pickText(job.period, language);
-                const role = pickText(job.role, language);
-                return (
-                  <li key={job.id}>
-                    <p className="home-job-period" lang={period.lang}>{period.text}</p>
-                    <div>
-                      <h3>
-                        <span lang={role.lang}>{role.text}</span>, {job.company}
-                      </h3>
-                      <ul>
-                        {job.highlights.map((highlight, index) => {
-                          const item = pickText(highlight, language);
-                          return <li key={index} lang={item.lang}>{item.text}</li>;
-                        })}
-                      </ul>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
-
-        <section id="contact" className="home-contact" aria-labelledby="contact-title">
-          <div className="home-width">
-            <h2 id="contact-title">{t('homeContactHeading')}</h2>
-            <div className="home-actions">
-              {email && <a className="home-button home-button-main" href={`mailto:${email}`}>{email}</a>}
-              {github && (
-                <a
-                  className="home-button"
-                  href={github}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => logClick('PROFILE_GITHUB_CLICK', { url: github })}
-                >
-                  GitHub
-                </a>
-              )}
-              {facebook && <a className="home-button" href={facebook} target="_blank" rel="noreferrer">Facebook</a>}
-            </div>
-          </div>
-        </section>
+        <Skills t={t} />
+        <HowIWork t={t} />
+        {jobs.length > 0 && <Experience jobs={jobs} language={language} t={t} />}
+        <Contact
+          t={t}
+          email={email}
+          github={github}
+          facebook={facebook}
+          hasCv={!!cvUrl}
+          onOpenCv={openCv}
+          onGithubClick={(url) => logClick('PROFILE_GITHUB_CLICK', { url })}
+        />
       </main>
 
       <footer className="home-footer">
         <div className="home-width">
-          <span>© {new Date().getFullYear()} tuanpc</span>
+          <p>
+            © {new Date().getFullYear()} tuanpc. {t('homeFooterBuiltWith')}
+          </p>
+          <nav className="home-footer-links" aria-label={t('homeFooterNavLabel')}>
+            <a href={`https://github.com/${GITHUB_USER}/tuanpc`} target="_blank" rel="noreferrer">{t('homeFooterSource')}</a>
+            <button type="button" className="home-print" onClick={() => window.print()}>{t('seoPrint')}</button>
+            <a href="#main">{t('homeFooterBackToTop')}</a>
+          </nav>
         </div>
       </footer>
 
