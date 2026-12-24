@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import seoPlugin from './scripts/vite-seo-plugin';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), seoPlugin()],
   resolve: {
     alias: {
       '~alias~': path.resolve(__dirname, './src'),
