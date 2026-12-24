@@ -156,6 +156,19 @@ export const translations = {
     homeWorkRepoDev: 'Tiện ích Chrome (Manifest V3) đọc task Jira, tạo tên nhánh, commit message và lệnh Git.',
     homeWorkRepoSlack: 'Web app đặt lịch tự trả lời trong thread Slack, lọc theo người gửi hoặc từ khóa, tính giờ Việt Nam.',
     homeContact2Lead: 'Tôi đang tìm vị trí Java Web Developer. Cách liên hệ chính là email.',
+
+    // Hero and footer of the homepage
+    homeHeroFactsLabel: 'Tóm tắt nhanh',
+    homeHeroFactRole: 'Đang tìm',
+    homeHeroFactRoleValue: 'Java Web Developer',
+    homeHeroFactExperience: 'Kinh nghiệm',
+    homeHeroFactStack: 'Công nghệ chính',
+    homeHeroFactStackValue: 'Java, Spring Boot, JPA, Hibernate, React',
+    homeHeroFactContact: 'Email',
+    homeFooterBackToTop: 'Lên đầu trang',
+    homeFooterBuiltWith: 'Trang này viết bằng React và TypeScript.',
+    homeFooterSource: 'Mã nguồn trang này',
+    homeFooterNavLabel: 'Liên kết cuối trang',
   },
   en: {
     homeJavaHeadline: 'I build web applications in Java, from server to interface',
@@ -312,6 +325,19 @@ export const translations = {
     homeWorkRepoDev: 'A Chrome extension (Manifest V3) that reads Jira issues and prepares branch names, commit messages and Git commands.',
     homeWorkRepoSlack: 'A web app that schedules automatic replies in Slack threads, filtered by sender or keyword, on Vietnam time.',
     homeContact2Lead: 'I am looking for a Java Web Developer role. Email is the main way to reach me.',
+
+    // Hero and footer of the homepage
+    homeHeroFactsLabel: 'Quick summary',
+    homeHeroFactRole: 'Looking for',
+    homeHeroFactRoleValue: 'Java Web Developer',
+    homeHeroFactExperience: 'Experience',
+    homeHeroFactStack: 'Main stack',
+    homeHeroFactStackValue: 'Java, Spring Boot, JPA, Hibernate, React',
+    homeHeroFactContact: 'Email',
+    homeFooterBackToTop: 'Back to top',
+    homeFooterBuiltWith: 'This site is built with React and TypeScript.',
+    homeFooterSource: 'Source code of this site',
+    homeFooterNavLabel: 'Footer links',
   },
 } as const;
 
