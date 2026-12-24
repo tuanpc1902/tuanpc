@@ -3,12 +3,12 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Form, Input, Button, Card, message, Divider } from 'antd';
 import { MailOutlined, LockOutlined, GoogleOutlined } from '@ant-design/icons';
 import { useAuth } from '~alias~/contexts/AuthContext';
-import { useLanguageContext } from '~alias~/contexts/LanguageContext';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './Login.styles.scss';
 
 function Login() {
+  const ta = useAdminT();
   const { signIn, signInWithGoogle, isAuthenticated, loading: authLoading } = useAuth();
-  const { language } = useLanguageContext();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(false);
@@ -25,13 +25,11 @@ function Login() {
     try {
       setLoading(true);
       await signIn(values.email, values.password);
-      message.success(language === 'vi' ? 'Đăng nhập thành công!' : 'Login successful!');
+      message.success(ta('adminLoginSuccessful'));
       // Redirect will happen automatically via useEffect when isAuthenticated becomes true
     } catch (error: unknown) {
       const errorMessage =
-        language === 'vi'
-          ? 'Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.'
-          : 'Login failed. Please check your email and password.';
+        ta('adminLoginFailedPleaseCheckYour');
       message.error(errorMessage);
     } finally {
       setLoading(false);
@@ -42,13 +40,11 @@ function Login() {
     try {
       setLoading(true);
       await signInWithGoogle();
-      message.success(language === 'vi' ? 'Đăng nhập thành công!' : 'Login successful!');
+      message.success(ta('adminLoginSuccessful'));
       // Redirect will happen automatically via useEffect when isAuthenticated becomes true
     } catch (error: unknown) {
       const errorMessage =
-        language === 'vi'
-          ? 'Đăng nhập với Google thất bại.'
-          : 'Google sign in failed.';
+        ta('adminGoogleSignInFailed');
       message.error(errorMessage);
     } finally {
       setLoading(false);
@@ -60,55 +56,57 @@ function Login() {
       <Card className="login-card">
         <div className="login-header">
           <h1 className="login-title">
-            {language === 'vi' ? 'Đăng nhập Admin' : 'Admin Login'}
+            {ta('adminAdminLogin')}
           </h1>
           <p className="login-subtitle">
-            {language === 'vi'
-              ? 'Vui lòng đăng nhập để truy cập Admin Panel'
-              : 'Please login to access Admin Panel'}
+            {ta('adminPleaseLoginToAccessAdmin')}
           </p>
         </div>
 
         <Form
           name="login"
           onFinish={onFinish}
-          autoComplete="off"
           size="large"
           layout="vertical"
         >
           <Form.Item
             name="email"
             rules={[
-              { required: true, message: language === 'vi' ? 'Vui lòng nhập email!' : 'Please input your email!' },
-              { type: 'email', message: language === 'vi' ? 'Email không hợp lệ!' : 'Invalid email!' },
+              { required: true, message: ta('adminPleaseInputYourEmail') },
+              { type: 'email', message: ta('adminInvalidEmail') },
             ]}
           >
             <Input
-              prefix={<MailOutlined />}
-              placeholder={language === 'vi' ? 'Email' : 'Email'}
+              prefix={<MailOutlined aria-hidden="true" />}
+              type="email"
+              autoComplete="username"
+              aria-label={ta('adminEmail')}
+              placeholder={ta('adminEmail')}
             />
           </Form.Item>
 
           <Form.Item
             name="password"
             rules={[
-              { required: true, message: language === 'vi' ? 'Vui lòng nhập mật khẩu!' : 'Please input your password!' },
+              { required: true, message: ta('adminPleaseInputYourPassword') },
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined />}
-              placeholder={language === 'vi' ? 'Mật khẩu' : 'Password'}
+              prefix={<LockOutlined aria-hidden="true" />}
+              autoComplete="current-password"
+              aria-label={ta('adminPassword')}
+              placeholder={ta('adminPassword')}
             />
           </Form.Item>
 
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={loading} block>
-              {language === 'vi' ? 'Đăng nhập' : 'Login'}
+              {ta('adminLogin')}
             </Button>
           </Form.Item>
         </Form>
 
-        <Divider>{language === 'vi' ? 'Hoặc' : 'Or'}</Divider>
+        <Divider>{ta('adminOr')}</Divider>
 
         <Button
           type="default"
@@ -118,7 +116,7 @@ function Login() {
           block
           size="large"
         >
-          {language === 'vi' ? 'Đăng nhập với Google' : 'Sign in with Google'}
+          {ta('adminSignInWithGoogle')}
         </Button>
       </Card>
     </div>

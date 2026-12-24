@@ -76,6 +76,7 @@ function ConstantsManager() {
         <Space.Compact style={{ width: '100%' }}>
           <Input
             value={record.value}
+            aria-label={`${t('value')}: ${record.constantKey}`}
             onChange={(e) => handleChange(record.constantKey, e.target.value)}
             style={{ flex: 1 }}
             size="large"

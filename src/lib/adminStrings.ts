@@ -1,0 +1,142 @@
+import { useCallback } from 'react';
+import { useLanguageContext } from '~alias~/contexts/LanguageContext';
+import type { Language } from '~alias~/lib/translations';
+
+// Strings used only by the admin and login screens. They live apart from translations.ts
+// so they do not show up in the admin Translations tab, which edits public-site text.
+export const adminStrings = {
+  vi: {
+  adminLogoutSuccessful: "Đăng xuất thành công!",
+  adminLogoutFailed: "Đăng xuất thất bại!",
+  adminStatistics: "Thống kê",
+  adminManageAndUpdateWebsiteContent: "Quản lý và cập nhật nội dung website",
+  adminLoggedInAs: "Đăng nhập bởi",
+  adminLogout: "Đăng xuất",
+  adminLoginSuccessful: "Đăng nhập thành công!",
+  adminLoginFailedPleaseCheckYour: "Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.",
+  adminGoogleSignInFailed: "Đăng nhập với Google thất bại.",
+  adminAdminLogin: "Đăng nhập Admin",
+  adminPleaseLoginToAccessAdmin: "Vui lòng đăng nhập để truy cập Admin Panel",
+  adminPleaseInputYourEmail: "Vui lòng nhập email!",
+  adminInvalidEmail: "Email không hợp lệ!",
+  adminEmail: "Email",
+  adminPleaseInputYourPassword: "Vui lòng nhập mật khẩu!",
+  adminPassword: "Mật khẩu",
+  adminLogin: "Đăng nhập",
+  adminOr: "Hoặc",
+  adminSignInWithGoogle: "Đăng nhập với Google",
+  adminValidationFailed: "Xác thực thất bại",
+  adminSearchProjects: "Tìm kiếm dự án...",
+  adminAllCategories: "Tất cả danh mục",
+  adminAll: "Tất cả",
+  adminFeatured: "Nổi bật",
+  adminNotFeatured: "Không nổi bật",
+  adminClearFilters: "Xóa bộ lọc",
+  adminNoProjectsFoundMatchingThe: "Không tìm thấy dự án nào phù hợp với bộ lọc",
+  adminNoProjectsYetAddYour: "Chưa có dự án nào. Hãy thêm dự án đầu tiên!",
+  adminHide: "Ẩn",
+  adminNoData: "Không có dữ liệu",
+  adminPrevious: "Trước",
+  adminNext: "Sau",
+  adminStatsUpdatedSuccessfully: "Đã cập nhật thống kê!",
+  adminUpdateFailed: "Cập nhật thất bại!",
+  adminValuesReset: "Đã đặt lại giá trị",
+  adminStatsManagement: "Quản lý thống kê",
+  adminConfigureTheStatisticsValuesDisplayed: "Cấu hình các giá trị thống kê hiển thị trên trang chủ. Chọn chế độ tự động để giá trị được tính toán từ dữ liệu thực tế.",
+  adminStartYear: "Năm bắt đầu",
+  adminPleaseEnterYear: "Vui lòng nhập năm",
+  adminTheYearYouStartedWorking: "Năm bắt đầu làm việc, dùng để tự động tính số năm kinh nghiệm",
+  adminProjects: "Dự án",
+  adminAutocountFromProjectList: "Tự động đếm từ danh sách dự án",
+  adminAutoValue: "Giá trị tự động:",
+  adminPleaseEnterValue: "Vui lòng nhập giá trị",
+  adminTechnologies: "Công nghệ",
+  adminAutocountFromProjectTags: "Tự động đếm từ tags dự án",
+  adminStatus: "Trạng thái",
+  adminReset: "Đặt lại",
+  adminSaveChanges: "Lưu thay đổi",
+  adminPreview: "👀 Xem trước:",
+  adminYearsExperience: "Năm kinh nghiệm",
+  adminAuto: "Tự động",
+  adminManual: "Thủ công",
+  adminShowingCount: "Hiển thị {shown} / {total} dự án",
+  adminPageInfo: "Trang {page} / {pages} (Tổng {total} dự án)",
+  },
+  en: {
+  adminLogoutSuccessful: "Logout successful!",
+  adminLogoutFailed: "Logout failed!",
+  adminStatistics: "Statistics",
+  adminManageAndUpdateWebsiteContent: "Manage and update website content",
+  adminLoggedInAs: "Logged in as",
+  adminLogout: "Logout",
+  adminLoginSuccessful: "Login successful!",
+  adminLoginFailedPleaseCheckYour: "Login failed. Please check your email and password.",
+  adminGoogleSignInFailed: "Google sign in failed.",
+  adminAdminLogin: "Admin Login",
+  adminPleaseLoginToAccessAdmin: "Please login to access Admin Panel",
+  adminPleaseInputYourEmail: "Please input your email!",
+  adminInvalidEmail: "Invalid email!",
+  adminEmail: "Email",
+  adminPleaseInputYourPassword: "Please input your password!",
+  adminPassword: "Password",
+  adminLogin: "Login",
+  adminOr: "Or",
+  adminSignInWithGoogle: "Sign in with Google",
+  adminValidationFailed: "Validation failed",
+  adminSearchProjects: "Search projects...",
+  adminAllCategories: "All categories",
+  adminAll: "All",
+  adminFeatured: "Featured",
+  adminNotFeatured: "Not Featured",
+  adminClearFilters: "Clear filters",
+  adminNoProjectsFoundMatchingThe: "No projects found matching the filters",
+  adminNoProjectsYetAddYour: "No projects yet. Add your first project!",
+  adminHide: "Hide",
+  adminNoData: "No data",
+  adminPrevious: "Previous",
+  adminNext: "Next",
+  adminStatsUpdatedSuccessfully: "Stats updated successfully!",
+  adminUpdateFailed: "Update failed!",
+  adminValuesReset: "Values reset",
+  adminStatsManagement: "Stats Management",
+  adminConfigureTheStatisticsValuesDisplayed: "Configure the statistics values displayed on the home page. Enable auto mode to calculate values from actual data.",
+  adminStartYear: "Start Year",
+  adminPleaseEnterYear: "Please enter year",
+  adminTheYearYouStartedWorking: "The year you started working, used to automatically calculate years of experience",
+  adminProjects: "Projects",
+  adminAutocountFromProjectList: "Auto-count from project list",
+  adminAutoValue: "Auto value:",
+  adminPleaseEnterValue: "Please enter value",
+  adminTechnologies: "Technologies",
+  adminAutocountFromProjectTags: "Auto-count from project tags",
+  adminStatus: "Status",
+  adminReset: "Reset",
+  adminSaveChanges: "Save Changes",
+  adminPreview: "👀 Preview:",
+  adminYearsExperience: "Years Experience",
+  adminAuto: "Auto",
+  adminManual: "Manual",
+  adminShowingCount: "Showing {shown} / {total} projects",
+  adminPageInfo: "Page {page} / {pages} (Total {total} projects)",
+  },
+} as const;
+
+export type AdminStringKey = keyof typeof adminStrings.vi;
+
+/** Looks up an admin string; `{name}` placeholders are filled from `params`. */
+export function getAdminString(
+  lang: Language,
+  key: AdminStringKey,
+  params?: Record<string, string | number>
+): string {
+  const text: string = adminStrings[lang][key] ?? adminStrings.vi[key];
+  return params ? text.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? '')) : text;
+}
+
+export function useAdminT() {
+  const { language } = useLanguageContext();
+  return useCallback(
+    (key: AdminStringKey, params?: Record<string, string | number>) => getAdminString(language, key, params),
+    [language]
+  );
+}
