@@ -169,6 +169,7 @@ export const translations = {
     homeWorkRepoDev: 'Tiện ích Chrome (Manifest V3) đọc task Jira, tạo tên nhánh, commit message và lệnh Git.',
     homeWorkRepoSlack: 'Web app đặt lịch tự trả lời trong thread Slack, lọc theo người gửi hoặc từ khóa, tính giờ Việt Nam.',
     homeContact2Lead: 'Tôi đang tìm vị trí Java Web Developer. Cách liên hệ chính là email.',
+    seoPrint: 'In / lưu PDF',
   },
   en: {
     homeJavaHeadline: 'I build web applications in Java, from server to interface',
@@ -338,6 +339,7 @@ export const translations = {
     homeWorkRepoDev: 'A Chrome extension (Manifest V3) that reads Jira issues and prepares branch names, commit messages and Git commands.',
     homeWorkRepoSlack: 'A web app that schedules automatic replies in Slack threads, filtered by sender or keyword, on Vietnam time.',
     homeContact2Lead: 'I am looking for a Java Web Developer role. Email is the main way to reach me.',
+    seoPrint: 'Print / save as PDF',
   },
 } as const;
 

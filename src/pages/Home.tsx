@@ -147,6 +147,7 @@ function Home() {
           </p>
           <nav className="home-footer-links" aria-label={t('homeFooterNavLabel')}>
             <a href={`https://github.com/${GITHUB_USER}/tuanpc`} target="_blank" rel="noreferrer">{t('homeFooterSource')}</a>
+            <button type="button" className="home-print" onClick={() => window.print()}>{t('seoPrint')}</button>
             <a href="#main">{t('homeFooterBackToTop')}</a>
           </nav>
         </div>
