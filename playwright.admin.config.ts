@@ -7,7 +7,7 @@ const PORT = 4174;
 
 export default defineConfig({
   ...baseConfig,
-  testMatch: ['admin.spec.ts', 'admin-shell.spec.ts', 'admin-cv.spec.ts'],
+  testMatch: ['admin.spec.ts', 'admin-shell.spec.ts', 'admin-cv.spec.ts', 'admin-traffic.spec.ts'],
   fullyParallel: false,
   workers: 1,
   use: { ...baseConfig.use, baseURL: `http://127.0.0.1:${PORT}` },
