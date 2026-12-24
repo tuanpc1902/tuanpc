@@ -289,7 +289,7 @@ function StatsManager() {
         </Form>
 
         <div className="stats-preview">
-          <h4>{ta('adminPreview')}</h4>
+          <h2 className="preview-title">{ta('adminPreview')}</h2>
           <div className="preview-grid">
             <div className="preview-stat">
               <div className="preview-icon">📅</div>
