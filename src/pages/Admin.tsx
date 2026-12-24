@@ -12,9 +12,11 @@ import TranslationsManager from '~alias~/components/admin/TranslationsManager';
 import ConstantsManager from '~alias~/components/admin/ConstantsManager';
 import StatsManager from '~alias~/components/admin/StatsManager';
 import ExperienceManager from '~alias~/components/admin/ExperienceManager';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import './Admin.styles.scss';
 
 function Admin() {
+  const ta = useAdminT();
   const { language } = useLanguageContext();
   const { resetData } = useDataContext();
   const { logout, user } = useAuth();
@@ -39,13 +41,13 @@ function Admin() {
   const handleLogout = async () => {
     try {
       await logout();
-      message.success(language === 'vi' ? 'Đăng xuất thành công!' : 'Logout successful!');
+      message.success(ta('adminLogoutSuccessful'));
       // Navigate will happen automatically when isAuthenticated becomes false
       // But we can navigate immediately for better UX
       navigate('/admin/login', { replace: true });
     } catch (error: any) {
       console.error('Logout error:', error);
-      const errorMessage = error?.message || (language === 'vi' ? 'Đăng xuất thất bại!' : 'Logout failed!');
+      const errorMessage = error?.message || (ta('adminLogoutFailed'));
       message.error(errorMessage);
     }
   };
@@ -58,12 +60,12 @@ function Admin() {
     },
     {
       key: 'stats',
-      label: language === 'vi' ? 'Thống kê' : 'Statistics',
+      label: ta('adminStatistics'),
       children: <StatsManager />,
     },
     {
       key: 'experience',
-      label: language === 'vi' ? 'Kinh nghiệm' : 'Experience',
+      label: ta('expTab'),
       children: <ExperienceManager />,
     },
     {
@@ -90,25 +92,23 @@ function Admin() {
             <div>
               <h1 className="admin-title">{t('adminPanel')}</h1>
               <p className="admin-subtitle">
-                {language === 'vi'
-                  ? 'Quản lý và cập nhật nội dung website'
-                  : 'Manage and update website content'}
+                {ta('adminManageAndUpdateWebsiteContent')}
               </p>
               {user && (
-                <p className="admin-user-info" style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: 'var(--text-tertiary)' }}>
-                  {language === 'vi' ? 'Đăng nhập bởi' : 'Logged in as'}: {user.email}
+                <p className="admin-user-info">
+                  {ta('adminLoggedInAs')}: {user.email}
                 </p>
               )}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div className="admin-actions">
             <Button
               type="default"
               icon={<LogoutOutlined />}
               onClick={handleLogout}
               size="large"
             >
-              {language === 'vi' ? 'Đăng xuất' : 'Logout'}
+              {ta('adminLogout')}
             </Button>
             <Button
               type="default"
@@ -127,6 +127,7 @@ function Admin() {
             onChange={setActiveTab}
             items={tabItems}
             size="large"
+            aria-label={t('adminPanel')}
           />
         </div>
       </div>

@@ -16,9 +16,6 @@
   box-shadow: 0 8px 32px var(--shadow-color);
   padding: 2.5rem;
 
-  :global(.ant-card-body) {
-    padding: 0;
-  }
 }
 
 .login-header {
@@ -27,91 +24,18 @@
 }
 
 .login-title {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 700;
+  font-size: clamp(28px, 4vw, 36px);
+  font-family: 'Unbounded Variable', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin: 0 0 0.5rem 0;
 }
 
 .login-subtitle {
-  font-size: 1rem;
+  font-size: 16px;
   color: var(--text-secondary);
   margin: 0;
-}
-
-:global(.ant-form-item-label > label) {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-:global(.ant-input),
-:global(.ant-input-password) {
-  background: var(--bg-tertiary);
-  border-color: var(--border-color);
-  color: var(--text-primary);
-  border-radius: 8px;
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: var(--border-color-hover);
-    background: var(--bg-secondary);
-  }
-
-  &:focus,
-  &.ant-input-focused {
-    border-color: var(--turquoise);
-    box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
-    background: var(--bg-secondary);
-  }
-
-  &::placeholder {
-    color: var(--text-tertiary);
-  }
-
-  .anticon {
-    color: var(--text-secondary);
-  }
-}
-
-:global(.ant-input-password-icon) {
-  color: var(--text-secondary);
-
-  &:hover {
-    color: var(--text-primary);
-  }
-}
-
-:global(.ant-btn-primary) {
-  background: var(--turquoise);
-  border-color: var(--turquoise);
-  font-weight: 600;
-  height: 48px;
-  border-radius: 8px;
-
-  &:hover {
-    background: var(--turquoise-dark);
-    border-color: var(--turquoise-dark);
-  }
-}
-
-:global(.ant-btn-default) {
-  background: var(--bg-tertiary);
-  border-color: var(--border-color);
-  color: var(--text-primary);
-  height: 48px;
-  border-radius: 8px;
-
-  &:hover {
-    border-color: var(--border-color-hover);
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-  }
-}
-
-:global(.ant-divider) {
-  border-color: var(--border-color);
-  color: var(--text-tertiary);
-  margin: 1.5rem 0;
 }
 
 @media (max-width: 768px) {

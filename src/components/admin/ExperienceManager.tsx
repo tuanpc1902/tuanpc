@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Empty, Input, Modal, Space, Tag, message } from 'antd';
+import { Alert, Button, Card, Empty, Input, Modal, Space, Tag, message, theme } from 'antd';
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -9,87 +9,13 @@ import {
   UndoOutlined,
 } from '@ant-design/icons';
 import { useDataContext } from '~alias~/contexts/DataContext';
-import { useLanguageContext } from '~alias~/contexts/LanguageContext';
+import { useAdminT } from '~alias~/lib/adminStrings';
 import { JOB_LIMITS, type Job } from '~alias~/lib/profile';
 import { validateJobs } from '~alias~/lib/utils/validation';
 import './ExperienceManager.styles.scss';
 
 type Lang = 'vi' | 'en';
 type Localized = { vi: string; en: string };
-
-// Admin copy lives here (not in translations.ts) so it stays out of the homepage bundle
-const COPY = {
-  vi: {
-    intro: 'Kinh nghiệm làm việc hiển thị ở trang chủ. Mới nhất ở trên cùng. Khi chưa có mục nào, trang chủ ẩn phần Kinh nghiệm.',
-    add: 'Thêm công việc',
-    save: 'Lưu',
-    saved: 'Đã lưu',
-    saveFailed: 'Lưu thất bại',
-    discard: 'Hoàn tác',
-    discardTitle: 'Hoàn tác các thay đổi chưa lưu?',
-    discardText: 'Các chỉnh sửa chưa lưu sẽ mất.',
-    remove: 'Xóa',
-    removeJobTitle: 'Xóa công việc này?',
-    removeJobText: 'Công việc chỉ biến mất khỏi trang chủ sau khi bạn bấm Lưu.',
-    cancel: 'Hủy',
-    up: 'Chuyển lên',
-    down: 'Chuyển xuống',
-    job: 'Công việc',
-    untitled: 'Chưa có tên công ty',
-    company: 'Công ty',
-    period: 'Thời gian',
-    role: 'Vị trí',
-    highlights: 'Thành tựu / công việc chính',
-    highlight: 'Ý',
-    addHighlight: 'Thêm ý',
-    unsaved: 'Có thay đổi chưa lưu. Bấm Lưu để đưa lên trang chủ.',
-    empty: 'Chưa có công việc nào. Trang chủ đang ẩn phần Kinh nghiệm.',
-    missingEn: 'Thiếu tiếng Anh',
-    missingEnHint: 'Bản tiếng Anh sẽ hiện tiếng Việt cho đến khi bạn nhập.',
-    fixErrors: 'Không thể lưu, hãy sửa các ô báo lỗi',
-    permission: 'Bạn chưa có quyền ghi. Chủ site cần chạy "firebase deploy --only firestore:rules" và tài khoản phải là admin.',
-    required: 'Bắt buộc nhập',
-    tooLong: (n: number) => `Tối đa ${n} ký tự`,
-    tooMany: (n: number) => `Tối đa ${n}`,
-    invalid: 'Giá trị không hợp lệ',
-    placeholderPeriod: { vi: 'Ví dụ: 03/2022 - nay', en: 'Ví dụ (tiếng Anh): Mar 2022 - present' },
-  },
-  en: {
-    intro: 'Work experience shown on the homepage, newest first. While the list is empty, the homepage hides the Experience section.',
-    add: 'Add job',
-    save: 'Save',
-    saved: 'Saved',
-    saveFailed: 'Save failed',
-    discard: 'Discard',
-    discardTitle: 'Discard unsaved changes?',
-    discardText: 'Your unsaved edits will be lost.',
-    remove: 'Delete',
-    removeJobTitle: 'Delete this job?',
-    removeJobText: 'It leaves the homepage only after you press Save.',
-    cancel: 'Cancel',
-    up: 'Move up',
-    down: 'Move down',
-    job: 'Job',
-    untitled: 'No company name yet',
-    company: 'Company',
-    period: 'Period',
-    role: 'Role',
-    highlights: 'Highlights',
-    highlight: 'Item',
-    addHighlight: 'Add highlight',
-    unsaved: 'You have unsaved changes. Press Save to publish them to the homepage.',
-    empty: 'No jobs yet. The homepage is hiding the Experience section.',
-    missingEn: 'English missing',
-    missingEnHint: 'The English page shows the Vietnamese text until you fill this in.',
-    fixErrors: 'Cannot save, fix the fields marked in red',
-    permission: 'Write access denied. The owner must run "firebase deploy --only firestore:rules" and the account must be an admin.',
-    required: 'Required',
-    tooLong: (n: number) => `At most ${n} characters`,
-    tooMany: (n: number) => `At most ${n}`,
-    invalid: 'Invalid value',
-    placeholderPeriod: { vi: 'e.g. 03/2022 - nay', en: 'e.g. Mar 2022 - present' },
-  },
-} as const;
 
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -124,9 +50,42 @@ const missingEnglish = (job: Job) =>
   !job.period.en.trim() || !job.role.en.trim() || job.highlights.some((h) => h.vi.trim() && !h.en.trim());
 
 function ExperienceManager() {
-  const { language } = useLanguageContext();
+  const ta = useAdminT();
+  const { token } = theme.useToken();
   const { jobs, saveJobs } = useDataContext();
-  const c = COPY[language === 'en' ? 'en' : 'vi'];
+  const c = {
+    intro: ta('expIntro'),
+    add: ta('expAdd'),
+    save: ta('expSave'),
+    saved: ta('expSaved'),
+    saveFailed: ta('expSaveFailed'),
+    discard: ta('expDiscard'),
+    discardTitle: ta('expDiscardTitle'),
+    discardText: ta('expDiscardText'),
+    remove: ta('expRemove'),
+    removeJobTitle: ta('expRemoveJobTitle'),
+    removeJobText: ta('expRemoveJobText'),
+    cancel: ta('expCancel'),
+    up: ta('expUp'),
+    down: ta('expDown'),
+    job: ta('expJob'),
+    untitled: ta('expUntitled'),
+    company: ta('expCompany'),
+    period: ta('expPeriod'),
+    role: ta('expRole'),
+    highlights: ta('expHighlights'),
+    highlight: ta('expHighlight'),
+    addHighlight: ta('expAddHighlight'),
+    unsaved: ta('expUnsaved'),
+    empty: ta('expEmpty'),
+    missingEn: ta('expMissingEn'),
+    missingEnHint: ta('expMissingEnHint'),
+    fixErrors: ta('expFixErrors'),
+    permission: ta('expPermission'),
+    required: ta('expRequired'),
+    invalid: ta('expInvalid'),
+    placeholderPeriod: { vi: ta('expPlaceholderPeriodVi'), en: ta('expPlaceholderPeriodEn') },
+  };
 
   const [draft, setDraft] = useState<Job[]>(jobs);
   const [saving, setSaving] = useState(false);
@@ -157,8 +116,8 @@ function ExperienceManager() {
     const code = errors[path];
     if (!showErrors || !code) return undefined;
     if (code === 'required') return c.required;
-    if (code.startsWith('max:')) return c.tooLong(Number(code.slice(4)));
-    if (code.startsWith('At most')) return c.tooMany(path.endsWith('highlights') ? JOB_LIMITS.maxHighlights : JOB_LIMITS.maxJobs);
+    if (code.startsWith('max:')) return ta('expTooLong', { n: Number(code.slice(4)) });
+    if (code.startsWith('At most')) return ta('expTooMany', { n: path.endsWith('highlights') ? JOB_LIMITS.maxHighlights : JOB_LIMITS.maxJobs });
     return c.invalid;
   };
 
@@ -253,12 +212,12 @@ function ExperienceManager() {
                 status={error ? 'error' : warnEn ? 'warning' : undefined}
                 placeholder={options.placeholder?.[lang]}
                 onChange={(e) => onChange(lang, e.target.value)}
-                aria-label={`${label} (${lang === 'vi' ? 'Tiếng Việt' : 'English'})`}
+                aria-label={`${label} (${lang === 'vi' ? ta('expLangVi') : ta('expLangEn')})`}
                 {...(options.multiline ? { autoSize: { minRows: 2, maxRows: 6 } } : {})}
               />
               <span className="experience-lang">{lang.toUpperCase()}</span>
-              {error && <div className="experience-error" role="alert">{error}</div>}
-              {warnEn && <div className="experience-warn">{c.missingEnHint}</div>}
+              {error && <div className="experience-error" role="alert" style={{ color: token.colorError }}>{error}</div>}
+              {warnEn && <div className="experience-warn" style={{ color: token.colorWarning }}>{c.missingEnHint}</div>}
             </div>
           );
         })}
@@ -305,9 +264,9 @@ function ExperienceManager() {
             }
             extra={
               <Space>
-                <Button size="small" icon={<ArrowUpOutlined />} disabled={index === 0} onClick={() => move(index, -1)} aria-label={c.up} title={c.up} />
-                <Button size="small" icon={<ArrowDownOutlined />} disabled={index === draft.length - 1} onClick={() => move(index, 1)} aria-label={c.down} title={c.down} />
-                <Button size="small" danger icon={<DeleteOutlined />} onClick={() => removeJob(index)} aria-label={c.remove} title={c.remove} />
+                <Button icon={<ArrowUpOutlined />} disabled={index === 0} onClick={() => move(index, -1)} aria-label={c.up} title={c.up} />
+                <Button icon={<ArrowDownOutlined />} disabled={index === draft.length - 1} onClick={() => move(index, 1)} aria-label={c.down} title={c.down} />
+                <Button danger icon={<DeleteOutlined />} onClick={() => removeJob(index)} aria-label={c.remove} title={c.remove} />
               </Space>
             }
           >
@@ -320,7 +279,7 @@ function ExperienceManager() {
                 aria-label={c.company}
               />
               {errorText(`jobs.${index}.company`) && (
-                <div className="experience-error" role="alert">{errorText(`jobs.${index}.company`)}</div>
+                <div className="experience-error" role="alert" style={{ color: token.colorError }}>{errorText(`jobs.${index}.company`)}</div>
               )}
             </div>
 
@@ -330,13 +289,12 @@ function ExperienceManager() {
             <div className="experience-highlights">
               <span className="experience-label">{c.highlights}</span>
               {errorText(`jobs.${index}.highlights`) && (
-                <div className="experience-error" role="alert">{errorText(`jobs.${index}.highlights`)}</div>
+                <div className="experience-error" role="alert" style={{ color: token.colorError }}>{errorText(`jobs.${index}.highlights`)}</div>
               )}
               {job.highlights.map((highlight, hIndex) => (
                 <div key={hIndex} className="experience-highlight">
                   {pair(`${c.highlight} ${hIndex + 1}`, highlight, (lang, v) => setHighlight(index, hIndex, lang, v), `jobs.${index}.highlights.${hIndex}`, { multiline: true })}
                   <Button
-                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     aria-label={`${c.remove} ${c.highlight} ${hIndex + 1}`}
@@ -347,7 +305,6 @@ function ExperienceManager() {
                 </div>
               ))}
               <Button
-                size="small"
                 icon={<PlusOutlined />}
                 disabled={job.highlights.length >= JOB_LIMITS.maxHighlights}
                 onClick={() => updateJob(index, { highlights: [...job.highlights, emptyLocalized()] })}

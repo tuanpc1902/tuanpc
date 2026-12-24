@@ -1,6 +1,6 @@
 .experience-manager {
   .experience-intro {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
     color: var(--text-secondary);
   }
 
@@ -8,18 +8,18 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .experience-unsaved {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
   }
 
   .experience-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 16px;
   }
 
   .experience-card {
@@ -33,18 +33,18 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     white-space: normal;
   }
 
   .experience-field,
   .experience-highlights {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
   }
 
   .experience-label {
     display: block;
-    margin-bottom: 0.25rem;
+    margin-bottom: 4px;
     font-weight: 600;
     color: var(--text-primary);
   }
@@ -52,7 +52,7 @@
   .experience-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
+    gap: 12px;
   }
 
   .experience-input {
@@ -61,30 +61,28 @@
 
   .experience-lang {
     position: absolute;
-    top: -0.9rem;
+    top: -14px;
     right: 0;
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
+    font-size: 11px;
+    letter-spacing: 0.5px;
     color: var(--text-tertiary);
   }
 
   .experience-error {
-    margin-top: 0.25rem;
-    font-size: 0.85rem;
-    color: #ff4d4f;
+    margin-top: 4px;
+    font-size: 13px;
   }
 
   .experience-warn {
-    margin-top: 0.25rem;
-    font-size: 0.8rem;
-    color: #faad14;
+    margin-top: 4px;
+    font-size: 12px;
   }
 
   .experience-highlight {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+    gap: 8px;
+    margin-top: 12px;
 
     .experience-field {
       flex: 1;
@@ -93,14 +91,14 @@
 
     .experience-label {
       font-weight: 400;
-      font-size: 0.85rem;
+      font-size: 13px;
     }
   }
 
   @media (max-width: 720px) {
     .experience-pair {
       grid-template-columns: 1fr;
-      gap: 1.25rem;
+      gap: 20px;
     }
   }
 }
