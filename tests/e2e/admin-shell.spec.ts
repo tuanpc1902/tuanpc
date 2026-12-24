@@ -79,6 +79,8 @@ test.describe('desktop', () => {
 
   test('axe finds no WCAG A or AA problems on the overview', async ({ page }) => {
     await signInAsAdmin(page);
+    // the sign-in toast fades out for a few seconds; scanning a half-transparent toast fails contrast
+    await expect(page.locator('.ant-message-notice')).toHaveCount(0, { timeout: 10_000 });
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });
