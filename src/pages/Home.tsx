@@ -1,7 +1,7 @@
 import { Suspense, lazy, memo, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import MetaTags from '~alias~/components/common/MetaTags';
+import PersonJsonLd from '~alias~/components/common/PersonJsonLd';
 import Ghost from '~alias~/components/home/Ghost';
 import { useLanguageContext } from '~alias~/contexts/LanguageContext';
 import { useDataContext } from '~alias~/contexts/DataContext';
@@ -49,16 +49,7 @@ function Home() {
   const origin = window.location.origin;
   const title = `${t('fullName')}, Java Web Developer`;
   const description = t('homeJavaMetaDescription');
-  const ogImage = constants.OG_IMAGE_URL || `${origin}/logo.png`;
-  const person = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Phạm Công Tuấn',
-    alternateName: 'tuanpc',
-    jobTitle: 'Java Web Developer',
-    url: origin,
-    sameAs: [github, facebook].filter(Boolean),
-  };
+  const ogImage = constants.OG_IMAGE_URL || `${origin}/og.png`;
 
   return (
     <div className="home">
@@ -73,9 +64,7 @@ function Home() {
         twitterDescription={description}
         twitterImage={ogImage}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(person)}</script>
-      </Helmet>
+      <PersonJsonLd sameAs={[github, facebook]} />
 
       <a className="home-skip" href="#main">{t('homeSkipLink')}</a>
 

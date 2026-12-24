@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ENV_VARS } from '~alias~/lib/constants';
 
 interface MetaTagsProps {
   title: string;
@@ -29,12 +30,17 @@ const MetaTags = memo(function MetaTags({
   ogDescription,
   ogType = 'website',
   ogImage,
-  twitterCard = 'summary',
+  twitterCard = 'summary_large_image',
   twitterTitle,
   twitterDescription,
   twitterImage,
 }: MetaTagsProps) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : ENV_VARS.SITE_URL;
   const canonical = canonicalUrl || (typeof window !== 'undefined' ? window.location.href : '');
+  // Default share image: the configured one, else the committed 1200x630 /og.png
+  const defaultImage = ENV_VARS.OG_IMAGE_URL || (origin ? `${origin}/og.png` : '');
+  const image = ogImage || defaultImage;
+  const cardImage = twitterImage || image;
 
   return (
     <Helmet>
@@ -45,11 +51,11 @@ const MetaTags = memo(function MetaTags({
       {ogTitle && <meta property="og:title" content={ogTitle} />}
       {ogDescription && <meta property="og:description" content={ogDescription} />}
       {ogType && <meta property="og:type" content={ogType} />}
-      {ogImage && <meta property="og:image" content={ogImage} />}
+      {image && <meta property="og:image" content={image} />}
       {twitterCard && <meta name="twitter:card" content={twitterCard} />}
       {twitterTitle && <meta name="twitter:title" content={twitterTitle} />}
       {twitterDescription && <meta name="twitter:description" content={twitterDescription} />}
-      {twitterImage && <meta name="twitter:image" content={twitterImage} />}
+      {cardImage && <meta name="twitter:image" content={cardImage} />}
     </Helmet>
   );
 });
