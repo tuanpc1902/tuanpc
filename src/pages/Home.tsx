@@ -13,6 +13,7 @@ import HowIWork from './home/HowIWork';
 import Skills from './home/Skills';
 import './Home.styles.scss';
 import './home/Hero.styles.scss';
+import './home/print.scss';
 
 // react-pdf and antd load only when someone opens the CV
 const CVModal = lazy(() => import('~alias~/components/common/CVModal'));
