@@ -1,0 +1,241 @@
+// Content section. Fonts are in px: the page root is 62.5%.
+.adm-content {
+  display: grid;
+  gap: 20px;
+
+  .admin-panel + .admin-panel {
+    margin-top: 0;
+  }
+}
+
+.adm-content-search {
+  display: grid;
+  gap: 8px;
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.adm-content-search-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  input {
+    flex: 1 1 260px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color-hover);
+    border-radius: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .admin-btn {
+    min-height: 44px;
+  }
+}
+
+.adm-content-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.adm-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-color-hover);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: currentColor;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.adm-content-count {
+  min-height: 22px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.adm-content-status {
+  font-weight: 600;
+}
+
+.adm-content-status-ok {
+  color: #73d13d;
+}
+
+.adm-content-status-error {
+  color: #ff7875;
+}
+
+.adm-fields {
+  display: grid;
+  gap: 0;
+}
+
+.adm-field {
+  padding: 20px 0;
+  border-top: 1px solid var(--card-border);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.adm-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+}
+
+.adm-field-hint {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+
+  code {
+    font-size: 13px;
+  }
+}
+
+.adm-field-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 12px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.adm-field-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color-hover);
+    border-radius: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.55;
+    resize: vertical;
+
+    &[aria-invalid='true'] {
+      border-color: #ff7875;
+    }
+  }
+}
+
+.adm-field-error,
+.adm-field-warn {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid currentColor;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.adm-field-error {
+  color: #ff7875;
+}
+
+.adm-field-warn {
+  color: #ffc53d;
+}
+
+.adm-field-default {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+
+  p {
+    flex: 1 1 220px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .admin-btn {
+    min-height: 44px;
+  }
+}
+
+html.light {
+  .adm-content-status-ok {
+    color: #237804;
+  }
+
+  .adm-content-status-error,
+  .adm-field-error {
+    color: #b3261e;
+  }
+
+  .adm-field-col textarea[aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+
+  .adm-field-warn {
+    color: #8a5300;
+  }
+}
+
+// The shared Save bar buttons are 40px; this section needs 44px
+.adm-content .admin-savebar .admin-btn {
+  min-height: 44px;
+}

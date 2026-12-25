@@ -1,0 +1,166 @@
+// Profile section. Fonts are in px: the page root is 62.5%.
+.adm-profile {
+  display: grid;
+  gap: 20px;
+
+  .admin-panel + .admin-panel {
+    margin-top: 0;
+  }
+
+  .admin-savebar .admin-btn {
+    min-height: 44px;
+  }
+}
+
+.adm-profile-form {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+
+.adm-profile-field {
+  display: grid;
+  gap: 6px;
+
+  label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  input {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color-hover);
+    border-radius: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 15px;
+
+    &[aria-invalid='true'] {
+      border-color: #ff7875;
+    }
+  }
+}
+
+.adm-profile-field .adm-profile-error {
+  padding: 8px 12px;
+  border-left: 3px solid currentColor;
+  border-radius: 6px;
+  color: #ff7875;
+}
+
+.adm-profile-note {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.adm-preview {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-preview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--card-border);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+.adm-preview-text {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+
+  strong {
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+}
+
+.adm-preview-sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm-sample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.adm-sample-link {
+  color: var(--turquoise);
+  text-decoration: underline;
+}
+
+.adm-sample-button {
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.adm-profile-status {
+  min-height: 22px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.adm-profile-status-ok {
+  color: #73d13d;
+}
+
+.adm-profile-status-error {
+  color: #ff7875;
+}
+
+html.light {
+  .adm-profile-field .adm-profile-error,
+  .adm-profile-status-error {
+    color: #b3261e;
+  }
+
+  .adm-profile-field input[aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+
+  .adm-profile-status-ok {
+    color: #237804;
+  }
+
+  .adm-sample-link {
+    color: #4a39ad;
+  }
+}
