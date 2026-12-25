@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // The one CV file shown on the homepage. Anyone may read it (the homepage and the PDF viewer
+    // fetch it without signing in). Only an admin may write or delete it, and only a PDF of at most
+    // 5 MB. An admin is a user whose UID has a document in /admins in Firestore (see firestore.rules).
+    function isAdmin() {
+      return request.auth != null &&
+             firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    match /cv/current.pdf {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                               request.resource.contentType == 'application/pdf' &&
+                               request.resource.size > 0 &&
+                               request.resource.size <= 5 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+
+    // Everything else stays closed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

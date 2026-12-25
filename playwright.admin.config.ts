@@ -20,7 +20,7 @@ export default defineConfig({
       VITE_FIREBASE_API_KEY: 'fake-api-key',
       VITE_FIREBASE_AUTH_DOMAIN: 'localhost',
       VITE_FIREBASE_PROJECT_ID: 'demo-tuanpc-e2e',
-      VITE_FIREBASE_STORAGE_BUCKET: '',
+      VITE_FIREBASE_STORAGE_BUCKET: 'demo-tuanpc-e2e.appspot.com',
       VITE_FIREBASE_MESSAGING_SENDER_ID: '',
       VITE_FIREBASE_APP_ID: '',
       VITE_FIREBASE_EMULATOR: 'true',

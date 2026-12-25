@@ -14,9 +14,9 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-tuanpc-rules \"vitest run --config vitest.rules.config.ts\"",
+    "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-tuanpc-rules \"vitest run --config vitest.rules.config.ts\"",
     "test:e2e": "playwright test",
-    "test:e2e:admin": "firebase emulators:exec --config firebase.test.json --only auth,firestore --project demo-tuanpc-e2e \"playwright test -c playwright.admin.config.ts\""
+    "test:e2e:admin": "firebase emulators:exec --config firebase.test.json --only auth,firestore,storage --project demo-tuanpc-e2e \"playwright test -c playwright.admin.config.ts\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
