@@ -30,7 +30,7 @@ export default function OverviewSection() {
           <div>
             <dt>{to('expLabel')}</dt>
             <dd>
-              <strong>{to('expValue', { text: experienceText(language) })}</strong>
+              <strong>{to('expValue', { text: experienceText(language, new Date(), jobs) })}</strong>
               <span>{hasJobs ? to('expJobs', { n: jobs.length }) : to('expNone')}</span>
             </dd>
           </div>
