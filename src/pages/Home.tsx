@@ -91,7 +91,7 @@ function Home() {
         <section className="home-hero home-width">
           <div className="home-hero-text">
             <h1>{t('homeJavaHeadline')}</h1>
-            <p>{t('homeJavaIntro').replace('{experience}', experienceText(language))}</p>
+            <p>{t('homeJavaIntro').replace('{experience}', experienceText(language, new Date(), jobs))}</p>
             <div className="home-actions">
               <a className="home-button home-button-main" href="#contact">{t('homeContact')}</a>
               {cvUrl ? (
@@ -108,7 +108,7 @@ function Home() {
                 </div>
                 <div>
                   <dt>{t('homeHeroFactExperience')}</dt>
-                  <dd>{experienceText(language)}</dd>
+                  <dd>{experienceText(language, new Date(), jobs)}</dd>
                 </div>
                 <div>
                   <dt>{t('homeHeroFactStack')}</dt>

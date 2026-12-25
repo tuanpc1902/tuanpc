@@ -1,5 +1,5 @@
 import type { Project } from '~alias~/lib/projects';
-import { JOB_LIMITS, type Job } from '~alias~/lib/profile';
+import { JOB_LIMITS, MONTH_PATTERN, type Job } from '~alias~/lib/profile';
 import { isQuotaExceededError, logError, ErrorLevel } from './errorHandler';
 
 /**
@@ -274,6 +274,16 @@ export const validateJobs = (jobs: Job[]): { valid: boolean; errors: Record<stri
     text(at('period.en'), job.period?.en, L.period, false);
     text(at('role.vi'), job.role?.vi, L.role, true);
     text(at('role.en'), job.role?.en, L.role, false);
+
+    // Dates are optional (jobs saved earlier have none). A current job has no end month.
+    if (job.start !== undefined && !MONTH_PATTERN.test(job.start)) errors[at('start')] = 'invalid';
+    if (job.end !== undefined && !MONTH_PATTERN.test(job.end)) errors[at('end')] = 'invalid';
+    if (job.current !== undefined && typeof job.current !== 'boolean') errors[at('current')] = 'invalid';
+    if (job.end !== undefined && !job.start && !errors[at('end')]) errors[at('start')] = 'required';
+    if (job.current && job.end !== undefined) errors[at('end')] = 'invalid';
+    if (job.start && job.end && !errors[at('start')] && !errors[at('end')] && job.end < job.start) {
+      errors[at('end')] = 'before-start';
+    }
 
     if (!Array.isArray(job.highlights) || job.highlights.length > L.maxHighlights) {
       errors[at('highlights')] = `At most ${L.maxHighlights} highlights`;

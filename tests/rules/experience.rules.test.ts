@@ -70,6 +70,18 @@ describe('experience rules', () => {
       highlights: Array.from({ length: 6 }, () => loc(s(400), s(400))),
     })));
   });
+  it('admin can write jobs with dates: start only, a range, a current job', async () => {
+    await assertSucceeds(setDoc(ref(admin(), 'job-0'), job({ start: '2022-03' })));
+    await assertSucceeds(setDoc(ref(admin(), 'job-1'), job({ start: '2022-03', end: '2024-08' })));
+    await assertSucceeds(setDoc(ref(admin(), 'job-2'), job({ start: '2022-03', end: '2022-03' })));
+    await assertSucceeds(setDoc(ref(admin(), 'job-3'), job({ start: '2022-03', current: true })));
+    await assertSucceeds(setDoc(ref(admin(), 'job-4'), job({ start: '2022-03', current: false, end: '2023-01' })));
+  });
+  it('a job saved before the date fields existed can still be read and rewritten', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(ref(ctx.firestore()), job()); });
+    await assertSucceeds(getDoc(ref(anon())));
+    await assertSucceeds(setDoc(ref(admin()), job({ company: 'Renamed' })));
+  });
   it('admin can delete a slot', async () => { await assertSucceeds(deleteDoc(ref(admin()))); });
   it('admin batch with sets and deletes (as the editor saves)', async () => {
     const db = admin();
@@ -109,6 +121,16 @@ describe('experience rules', () => {
     'order negative': job({ order: -1 }),
     'order 8': job({ order: 8 }),
     'order a string': job({ order: '0' }),
+    'start not YYYY-MM': job({ start: '03/2022' }),
+    'start month 13': job({ start: '2022-13' }),
+    'start month 00': job({ start: '2022-00' }),
+    'start a number': job({ start: 202203 }),
+    'end before start': job({ start: '2024-05', end: '2024-04' }),
+    'end without start': job({ end: '2024-04' }),
+    'end not YYYY-MM': job({ start: '2022-03', end: 'now' }),
+    'current with an end': job({ start: '2022-03', end: '2024-01', current: true }),
+    'current not a bool': job({ start: '2022-03', current: 'yes' }),
+    'unknown date field': job({ start: '2022-03', since: '2022-03' }),
     'empty doc': {},
     'malformed 6th highlight': job({ highlights: [...Array.from({ length: 5 }, () => loc('a')), { vi: 1, en: '' }] }),
   };
